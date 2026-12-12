@@ -7,6 +7,7 @@ from sqlalchemy import text
 from config import Config
 from extensions import db, jwt, sock
 from models.user import User
+from routes.auth_routes import auth_bp
 
 
 def create_app():
@@ -29,6 +30,7 @@ def create_app():
     )
 
     app.extensions["redis_client"] = redis_client
+    app.register_blueprint(auth_bp)
 
     @app.route("/", methods=["GET"])
     def index():

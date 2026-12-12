@@ -9,7 +9,7 @@ from extensions import db, jwt, sock
 from models.user import User
 from routes.auth_routes import auth_bp
 from services.auth_service import is_token_revoked
-
+from models.trail import Trail
 
 def create_app():
     app = Flask(__name__)

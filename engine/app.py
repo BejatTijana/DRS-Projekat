@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from config import Config
 from extensions import db, jwt, sock
+from models.user import User
 
 
 def create_app():
@@ -18,6 +19,9 @@ def create_app():
     db.init_app(app)
     jwt.init_app(app)
     sock.init_app(app)
+
+    with app.app_context():
+        db.create_all()
 
     redis_client = redis.Redis.from_url(
         app.config["REDIS_URL"],

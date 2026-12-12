@@ -8,6 +8,7 @@ from config import Config
 from extensions import db, jwt, sock
 from models.user import User
 from routes.auth_routes import auth_bp
+from services.auth_service import is_token_revoked
 
 
 def create_app():
@@ -30,7 +31,14 @@ def create_app():
     )
 
     app.extensions["redis_client"] = redis_client
+
+    # Register authentication routes
     app.register_blueprint(auth_bp)
+
+    # Check JWT blacklist
+    @jwt.token_in_blocklist_loader
+    def check_if_token_revoked(jwt_header, jwt_payload):
+        return is_token_revoked(jwt_payload["jti"])
 
     @app.route("/", methods=["GET"])
     def index():

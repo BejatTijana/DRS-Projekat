@@ -1,5 +1,10 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import (
+    create_access_token,
+    jwt_required,
+    get_jwt,
+    get_jwt_identity
+)
 
 from models.user import User
 
@@ -8,7 +13,8 @@ from services.auth_service import (
     register_failed_attempt,
     clear_failed_attempts,
     get_lockout_remaining,
-    MAX_LOGIN_ATTEMPTS
+    MAX_LOGIN_ATTEMPTS,
+    revoke_token
 )
 
 
@@ -26,6 +32,7 @@ def locked_response(email):
     }), 429
 
 
+# Login
 @auth_bp.route("/login", methods=["POST"])
 def login():
 
@@ -77,4 +84,34 @@ def login():
         "message": "Login successful.",
         "access_token": access_token,
         "user": user.to_dict()
+    }), 200
+
+
+# Logout
+@auth_bp.route("/logout", methods=["POST"])
+@jwt_required()
+def logout():
+
+    token = get_jwt()
+
+    revoke_token(
+        token["jti"],
+        token["exp"]
+    )
+
+    return jsonify({
+        "message": "Logout successful."
+    }), 200
+
+
+# Verify JWT token
+@auth_bp.route("/verify", methods=["GET"])
+@jwt_required()
+def verify_token():
+
+    user_id = get_jwt_identity()
+
+    return jsonify({
+        "message": "Token is valid.",
+        "user_id": user_id
     }), 200

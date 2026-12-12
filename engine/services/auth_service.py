@@ -1,3 +1,5 @@
+import time
+
 from flask import current_app
 
 
@@ -8,6 +10,8 @@ LOCKOUT_SECONDS = 15 * 60
 def get_redis():
     return current_app.extensions["redis_client"]
 
+
+# Login attempts
 
 def login_attempts_key(email):
     return f"auth:attempts:{email.strip().lower()}"
@@ -68,4 +72,33 @@ def get_lockout_remaining(email):
     return max(
         redis_client.ttl(login_attempts_key(email)),
         0
+    )
+
+
+# JWT blacklist
+
+def blacklist_key(jti):
+    return f"auth:blacklist:{jti}"
+
+
+def revoke_token(jti, expires_at):
+    redis_client = get_redis()
+
+    remaining_time = max(
+        int(expires_at - time.time()) + 1,
+        1
+    )
+
+    redis_client.set(
+        blacklist_key(jti),
+        "1",
+        ex=remaining_time
+    )
+
+
+def is_token_revoked(jti):
+    redis_client = get_redis()
+
+    return bool(
+        redis_client.exists(blacklist_key(jti))
     )

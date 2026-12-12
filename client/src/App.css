@@ -1,0 +1,14 @@
+main {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+h1 {
+    color: #245c36;
+}
+
+p {
+    font-size: 18px;
+    line-height: 1.6;
+}

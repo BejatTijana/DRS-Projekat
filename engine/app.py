@@ -1,0 +1,66 @@
+import redis
+
+from flask import Flask, jsonify
+from flask_cors import CORS
+from sqlalchemy import text
+
+from config import Config
+from extensions import db, jwt, sock
+
+
+def create_app():
+    app = Flask(__name__)
+
+    app.config.from_object(Config)
+
+    CORS(app)
+
+    db.init_app(app)
+    jwt.init_app(app)
+    sock.init_app(app)
+
+    redis_client = redis.Redis.from_url(
+        app.config["REDIS_URL"],
+        decode_responses=True
+    )
+
+    app.extensions["redis_client"] = redis_client
+
+    @app.route("/", methods=["GET"])
+    def index():
+        return jsonify({
+            "message": "DRS Engine is running"
+        })
+
+    @app.route("/api/health", methods=["GET"])
+    def health():
+        database_status = False
+        redis_status = False
+
+        try:
+            db.session.execute(text("SELECT 1"))
+            database_status = True
+        except Exception:
+            db.session.rollback()
+
+        try:
+            redis_status = bool(redis_client.ping())
+        except redis.exceptions.RedisError:
+            pass
+
+        healthy = database_status and redis_status
+
+        return jsonify({
+            "engine": True,
+            "database": database_status,
+            "redis": redis_status
+        }), 200 if healthy else 503
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

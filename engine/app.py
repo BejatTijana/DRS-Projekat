@@ -8,6 +8,7 @@ from config import Config
 from extensions import db, jwt, sock
 from models.user import User
 from routes.auth_routes import auth_bp
+from routes.user_routes import user_bp
 from services.auth_service import is_token_revoked
 
 
@@ -33,20 +34,18 @@ def create_app():
     app.extensions["redis_client"] = redis_client
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(user_bp)
 
-    # Check JWT blacklist
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):
         return is_token_revoked(jwt_payload["jti"])
 
-    # Check if user still exists
     @jwt.user_lookup_loader
     def load_user(jwt_header, jwt_payload):
         user_id = jwt_payload["sub"]
 
         return db.session.get(User, int(user_id))
 
-    # Deleted user response
     @jwt.user_lookup_error_loader
     def user_lookup_error(jwt_header, jwt_payload):
         return jsonify({

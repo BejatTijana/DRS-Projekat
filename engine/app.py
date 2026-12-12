@@ -32,13 +32,26 @@ def create_app():
 
     app.extensions["redis_client"] = redis_client
 
-    # Register authentication routes
     app.register_blueprint(auth_bp)
 
     # Check JWT blacklist
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):
         return is_token_revoked(jwt_payload["jti"])
+
+    # Check if user still exists
+    @jwt.user_lookup_loader
+    def load_user(jwt_header, jwt_payload):
+        user_id = jwt_payload["sub"]
+
+        return db.session.get(User, int(user_id))
+
+    # Deleted user response
+    @jwt.user_lookup_error_loader
+    def user_lookup_error(jwt_header, jwt_payload):
+        return jsonify({
+            "message": "User no longer exists."
+        }), 401
 
     @app.route("/", methods=["GET"])
     def index():

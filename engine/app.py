@@ -8,6 +8,7 @@ from config import Config
 from extensions import db, jwt, sock
 from models.user import User
 from routes.auth_routes import auth_bp
+from routes.admin_routes import admin_bp
 from services.auth_service import is_token_revoked
 from models.role_request import RoleRequest
 
@@ -34,6 +35,7 @@ def create_app():
     app.extensions["redis_client"] = redis_client
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
 
     # Check JWT blacklist
     @jwt.token_in_blocklist_loader

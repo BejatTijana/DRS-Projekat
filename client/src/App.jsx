@@ -1,15 +1,39 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+    BrowserRouter,
+    Routes,
+    Route
+} from "react-router-dom";
+
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Navbar from "./components/Navbar";
 import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+
 import "./App.css";
 
-function App() {
+export default function App() {
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<HomePage />} />
-            </Routes>
+            <AuthProvider>
+                <Navbar />
+
+                <Routes>
+                    <Route
+                        path="/"
+                        element={
+                            <ProtectedRoute>
+                                <HomePage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/login"
+                        element={<LoginPage />}
+                    />
+                </Routes>
+            </AuthProvider>
         </BrowserRouter>
     );
 }
-
-export default App;

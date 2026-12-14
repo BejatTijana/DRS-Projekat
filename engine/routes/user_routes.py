@@ -9,6 +9,7 @@ from services.user_service import (
     create_user,
     update_user
 )
+from services.image_service import save_image
 
 
 user_bp = Blueprint(
@@ -99,4 +100,28 @@ def edit_profile():
     return jsonify({
         "message": "Profile updated successfully.",
         "user": user.to_dict()
+    }), 200
+
+@user_bp.route("/users/me/image", methods=["POST"])
+@jwt_required()
+def upload_profile_image():
+    file = request.files.get("image")
+
+    try:
+        image_path = save_image(file, "profiles")
+
+        current_user.profile_image = image_path
+
+        db.session.commit()
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 400
+
+    return jsonify({
+        "message": "Profile image uploaded successfully.",
+        "user": current_user.to_dict()
     }), 200

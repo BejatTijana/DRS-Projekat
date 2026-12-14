@@ -10,6 +10,7 @@ from models.user import User
 from routes.auth_routes import auth_bp
 from services.auth_service import is_token_revoked
 from models.trail import Trail
+from routes.trail_routes import trail_bp
 
 def create_app():
     app = Flask(__name__)
@@ -33,7 +34,7 @@ def create_app():
     app.extensions["redis_client"] = redis_client
 
     app.register_blueprint(auth_bp)
-
+    app.register_blueprint(trail_bp)
     # Check JWT blacklist
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):

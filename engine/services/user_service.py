@@ -80,3 +80,63 @@ def create_user(data):
     db.session.commit()
 
     return user
+
+def update_user(user, data):
+    limits = {
+        "first_name": 100,
+        "last_name": 100,
+        "gender": 30,
+        "country": 100,
+        "street": 150,
+        "street_number": 20
+    }
+
+    allowed_fields = set(limits) | {"email", "birth_date"}
+
+    if set(data) - allowed_fields:
+        raise ValueError("Invalid profile fields.")
+
+    updates = {}
+
+    for field, limit in limits.items():
+        if field in data:
+            value = data[field]
+
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Invalid field: {field}")
+
+            if len(value.strip()) > limit:
+                raise ValueError(f"Field '{field}' is too long.")
+
+            updates[field] = value.strip()
+
+    if "email" in data:
+        if not isinstance(data["email"], str):
+            raise ValueError("Invalid email address.")
+
+        email = data["email"].strip().lower()
+
+        if len(email) > 255 or not re.fullmatch(
+            r"[^@\s]+@[^@\s]+\.[^@\s]+", email
+        ):
+            raise ValueError("Invalid email address.")
+
+        updates["email"] = email
+
+    if "birth_date" in data:
+        try:
+            birth_date = date.fromisoformat(data["birth_date"])
+        except (ValueError, TypeError):
+            raise ValueError("Invalid birth date.")
+
+        if birth_date > date.today():
+            raise ValueError("Birth date cannot be in the future.")
+
+        updates["birth_date"] = birth_date
+
+    for field, value in updates.items():
+        setattr(user, field, value)
+
+    db.session.commit()
+
+    return user

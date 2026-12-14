@@ -6,6 +6,7 @@ import {
 
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Navbar from "./components/Navbar";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 
@@ -15,6 +16,8 @@ export default function App() {
     return (
         <BrowserRouter>
             <AuthProvider>
+                <Navbar />
+
                 <Routes>
                     <Route
                         path="/"

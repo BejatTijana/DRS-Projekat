@@ -6,9 +6,14 @@ from sqlalchemy import text
 
 from config import Config
 from extensions import db, jwt, sock
+
 from models.user import User
+from models.role_request import RoleRequest
+
 from routes.auth_routes import auth_bp
+from routes.admin_routes import admin_bp
 from routes.user_routes import user_bp
+
 from services.auth_service import is_token_revoked
 
 
@@ -34,6 +39,7 @@ def create_app():
     app.extensions["redis_client"] = redis_client
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
     app.register_blueprint(user_bp)
 
     @jwt.token_in_blocklist_loader

@@ -1,11 +1,15 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
 
 from extensions import db
-from services.admin_service import create_role_request
-
 from models.user import User
 from models.role_request import RoleRequest
+
+from services.admin_service import (
+    create_role_request,
+    review_role_request
+)
+
 
 admin_bp = Blueprint(
     "administration",
@@ -38,6 +42,7 @@ def submit_role_request():
         "request": role_request.to_dict()
     }), 201
 
+
 @admin_bp.route("/admin/users", methods=["GET"])
 @jwt_required()
 def get_users():
@@ -54,7 +59,11 @@ def get_users():
         for user in users
     ]), 200
 
-@admin_bp.route("/admin/role-requests", methods=["GET"])
+
+@admin_bp.route(
+    "/admin/role-requests",
+    methods=["GET"]
+)
 @jwt_required()
 def get_role_requests():
 
@@ -71,3 +80,100 @@ def get_role_requests():
         role_request.to_dict()
         for role_request in role_requests
     ]), 200
+
+
+@admin_bp.route(
+    "/admin/role-requests/<int:request_id>/approve",
+    methods=["POST"]
+)
+@jwt_required()
+def approve_request(request_id):
+
+    if current_user.role != "admin":
+        return jsonify({
+            "message": "Administrator access required."
+        }), 403
+
+    try:
+        role_request = review_role_request(
+            request_id,
+            current_user.id,
+            approved=True
+        )
+
+    except LookupError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 404
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 409
+
+    return jsonify({
+        "message": "Role request approved.",
+        "request": role_request.to_dict()
+    }), 200
+
+
+@admin_bp.route(
+    "/admin/role-requests/<int:request_id>/reject",
+    methods=["POST"]
+)
+@jwt_required()
+def reject_request(request_id):
+
+    if current_user.role != "admin":
+        return jsonify({
+            "message": "Administrator access required."
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "message": "Invalid request."
+        }), 400
+
+    reason = data.get("reason")
+
+    if (
+        not isinstance(reason, str)
+        or not reason.strip()
+        or len(reason.strip()) > 2000
+    ):
+        return jsonify({
+            "message": "A valid rejection reason is required."
+        }), 400
+
+    try:
+        role_request = review_role_request(
+            request_id,
+            current_user.id,
+            approved=False,
+            reason=reason
+        )
+
+    except LookupError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 404
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 409
+
+    return jsonify({
+        "message": "Role request rejected.",
+        "request": role_request.to_dict()
+    }), 200

@@ -51,14 +51,18 @@ def validate_trail(data):
         if type(value) not in (int, float):
             return f"Invalid numeric field: {field}"
 
-        if not math.isfinite(value):
+        try:
+            if not math.isfinite(value):
+                return f"Invalid numeric field: {field}"
+        except OverflowError:
             return f"Invalid numeric field: {field}"
 
-        if integer_only and (
-            type(value) is not int
-            or not -2147483648 <= value <= 2147483647
-        ):
-            return f"Field '{field}' must be a valid integer."
+        if integer_only:
+            if type(value) is not int:
+                return f"Field '{field}' must be an integer."
+
+            if not -2147483648 <= value <= 2147483647:
+                return f"Field '{field}' is out of range."
 
         if minimum is not None and value < minimum:
             return f"Field '{field}' is too small."
@@ -67,7 +71,9 @@ def validate_trail(data):
             return f"Field '{field}' is too large."
 
     if data["difficulty"].strip() not in (
-        "easy", "medium", "demanding"
+        "easy",
+        "medium",
+        "demanding"
     ):
         return "Invalid difficulty."
 
@@ -103,3 +109,41 @@ def create_trail(data, author_id):
     db.session.commit()
 
     return trail
+
+
+def update_trail(trail, data):
+    allowed_fields = (
+        set(TEXT_FIELDS)
+        | set(NUMERIC_FIELDS)
+        | set(BOOLEAN_FIELDS)
+    )
+
+    if set(data) - allowed_fields:
+        raise ValueError("Invalid trail fields.")
+
+    merged_data = {
+        field: getattr(trail, field)
+        for field in allowed_fields
+    }
+
+    merged_data.update(data)
+
+    error = validate_trail(merged_data)
+
+    if error:
+        raise ValueError(error)
+
+    for field, value in data.items():
+        if field in TEXT_FIELDS:
+            value = value.strip()
+
+        setattr(trail, field, value)
+
+    db.session.commit()
+
+    return trail
+
+
+def delete_trail(trail):
+    db.session.delete(trail)
+    db.session.commit()

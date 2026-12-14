@@ -3,9 +3,12 @@ from flask_jwt_extended import jwt_required, current_user
 
 from extensions import db
 from models.trail import Trail
+
 from services.trail_service import (
     validate_trail,
-    create_trail
+    create_trail,
+    update_trail,
+    delete_trail
 )
 
 
@@ -19,10 +22,9 @@ trail_bp = Blueprint(
 @trail_bp.route("", methods=["POST"])
 @jwt_required()
 def add_trail():
-
     if current_user.role != "author":
         return jsonify({
-            "message": "Only authors can create trails."
+            "message": "Author access required."
         }), 403
 
     data = request.get_json(silent=True)
@@ -39,10 +41,7 @@ def add_trail():
             "message": error
         }), 400
 
-    trail = create_trail(
-        data,
-        current_user.id
-    )
+    trail = create_trail(data, current_user.id)
 
     return jsonify({
         "message": "Trail created successfully.",
@@ -53,7 +52,6 @@ def add_trail():
 @trail_bp.route("", methods=["GET"])
 @jwt_required()
 def get_trails():
-
     trails = Trail.query.order_by(
         Trail.created_at.desc()
     ).all()
@@ -67,7 +65,6 @@ def get_trails():
 @trail_bp.route("/<int:trail_id>", methods=["GET"])
 @jwt_required()
 def get_trail(trail_id):
-
     trail = db.session.get(Trail, trail_id)
 
     if trail is None:
@@ -75,6 +72,70 @@ def get_trail(trail_id):
             "message": "Trail not found."
         }), 404
 
-    return jsonify(
-        trail.to_dict()
-    ), 200
+    return jsonify(trail.to_dict()), 200
+
+
+@trail_bp.route("/<int:trail_id>", methods=["PUT"])
+@jwt_required()
+def edit_trail(trail_id):
+    trail = db.session.get(Trail, trail_id)
+
+    if trail is None:
+        return jsonify({
+            "message": "Trail not found."
+        }), 404
+
+    if (
+        current_user.role != "author"
+        or trail.author_id != current_user.id
+    ):
+        return jsonify({
+            "message": "You cannot edit this trail."
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict) or not data:
+        return jsonify({
+            "message": "Invalid request."
+        }), 400
+
+    try:
+        trail = update_trail(trail, data)
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 400
+
+    return jsonify({
+        "message": "Trail updated successfully.",
+        "trail": trail.to_dict()
+    }), 200
+
+
+@trail_bp.route("/<int:trail_id>", methods=["DELETE"])
+@jwt_required()
+def remove_trail(trail_id):
+    trail = db.session.get(Trail, trail_id)
+
+    if trail is None:
+        return jsonify({
+            "message": "Trail not found."
+        }), 404
+
+    if (
+        current_user.role != "author"
+        or trail.author_id != current_user.id
+    ):
+        return jsonify({
+            "message": "You cannot delete this trail."
+        }), 403
+
+    delete_trail(trail)
+
+    return jsonify({
+        "message": "Trail deleted successfully."
+    }), 200

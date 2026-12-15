@@ -22,6 +22,7 @@ from routes.comment_routes import comment_bp
 from routes.interaction_routes import interaction_bp
 
 from services.auth_service import is_token_revoked
+from routes.image_routes import image_bp
 
 
 def create_app():
@@ -51,6 +52,7 @@ def create_app():
     app.register_blueprint(trail_bp)
     app.register_blueprint(comment_bp)
     app.register_blueprint(interaction_bp)
+    app.register_blueprint(image_bp)
 
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):

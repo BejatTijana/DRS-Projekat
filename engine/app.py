@@ -17,6 +17,9 @@ from routes.user_routes import user_bp
 from routes.trail_routes import trail_bp
 
 from services.auth_service import is_token_revoked
+from models.rating import Rating
+from models.favorite import Favorite
+from routes.interaction_routes import interaction_bp
 
 
 def create_app():
@@ -44,6 +47,7 @@ def create_app():
     app.register_blueprint(admin_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(trail_bp)
+    app.register_blueprint(interaction_bp)
 
     @jwt.token_in_blocklist_loader
     def check_if_token_revoked(jwt_header, jwt_payload):

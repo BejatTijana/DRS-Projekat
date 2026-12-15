@@ -7,7 +7,8 @@ from models.role_request import RoleRequest
 
 from services.admin_service import (
     create_role_request,
-    review_role_request
+    review_role_request,
+    delete_user_account
 )
 
 
@@ -176,4 +177,40 @@ def reject_request(request_id):
     return jsonify({
         "message": "Role request rejected.",
         "request": role_request.to_dict()
+    }), 200
+
+@admin_bp.route(
+    "/admin/users/<int:user_id>",
+    methods=["DELETE"]
+)
+@jwt_required()
+def delete_user(user_id):
+
+    if current_user.role != "admin":
+        return jsonify({
+            "message": "Administrator access required."
+        }), 403
+
+    try:
+        delete_user_account(
+            user_id,
+            current_user.id
+        )
+
+    except LookupError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 404
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 403
+
+    return jsonify({
+        "message": "User deleted successfully."
     }), 200

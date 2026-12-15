@@ -103,3 +103,26 @@ def review_role_request(
     db.session.commit()
 
     return role_request
+def delete_user_account(user_id, admin_id):
+
+    if user_id == admin_id:
+        raise ValueError(
+            "You cannot delete your own account."
+        )
+
+    user = db.session.execute(
+        db.select(User)
+        .filter_by(id=user_id)
+        .with_for_update()
+    ).scalar_one_or_none()
+
+    if user is None:
+        raise LookupError("User not found.")
+
+    if user.role == "admin":
+        raise ValueError(
+            "Administrator accounts cannot be deleted."
+        )
+
+    db.session.delete(user)
+    db.session.commit()

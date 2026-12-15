@@ -1,0 +1,102 @@
+.trail-detail-image {
+    width: 100%;
+    max-height: 450px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.trail-detail-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.trail-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    background: #f4f6f2;
+    border-radius: 8px;
+}
+
+.trail-detail-item span {
+    color: #647067;
+    font-size: 14px;
+}
+
+.trail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.trail-tags span {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #dce8dc;
+    color: #315b42;
+}
+
+.trail-owner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.danger-button {
+    background: #b42318;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+}
+
+.preserved-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.comment-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comment-form input,
+.comment-form textarea {
+    padding: 12px;
+    border: 1px solid #ccd6cc;
+    border-radius: 7px;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.comment-card {
+    background: #f4f6f2;
+    padding: 18px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.comment-card p {
+    white-space: pre-wrap;
+}
+
+.comment-card small {
+    color: #647067;
+}

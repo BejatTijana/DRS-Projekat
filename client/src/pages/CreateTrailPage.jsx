@@ -1,7 +1,13 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+    Link,
+    useNavigate,
+    useParams
+} from "react-router-dom";
 
 import api from "../services/api";
+import { getImageUrl } from "../services/images";
+import { useAuth } from "../context/AuthContext";
 
 import "./CreateTrailPage.css";
 
@@ -58,13 +64,93 @@ const tags = [
 
 export default function CreateTrailPage() {
     const navigate = useNavigate();
+    const { id } = useParams();
+    const { user } = useAuth();
+
+    const isEditing = Boolean(id);
 
     const [form, setForm] = useState(initialForm);
     const [image, setImage] = useState(null);
+    const [existingImage, setExistingImage] = useState(null);
+
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [createdTrailId, setCreatedTrailId] =
-        useState(null);
+
+    const [fetching, setFetching] = useState(isEditing);
+    const [canEdit, setCanEdit] = useState(!isEditing);
+
+    const [savedTrailId, setSavedTrailId] = useState(null);
+
+    useEffect(() => {
+        let active = true;
+
+        setForm({ ...initialForm });
+        setImage(null);
+        setExistingImage(null);
+        setSavedTrailId(null);
+        setError("");
+        setFetching(isEditing);
+        setCanEdit(!isEditing);
+
+        if (!isEditing) {
+            return;
+        }
+
+        async function loadTrail() {
+            try {
+                const response = await api.get(
+                    `/trails/${id}`
+                );
+
+                if (!active) return;
+
+                const trail = response.data;
+
+                if (
+                    user.role !== "author" ||
+                    trail.author_id !== user.id
+                ) {
+                    setCanEdit(false);
+
+                    setError(
+                        "Nemate dozvolu za uređivanje ove staze."
+                    );
+
+                    return;
+                }
+
+                const loadedForm = {};
+
+                for (const field of Object.keys(initialForm)) {
+                    loadedForm[field] =
+                        trail[field] ?? initialForm[field];
+                }
+
+                setForm(loadedForm);
+                setExistingImage(trail.image);
+                setCanEdit(true);
+
+            } catch (error) {
+                if (active) {
+                    setError(
+                        error.response?.data?.message ||
+                        "Učitavanje staze nije uspjelo."
+                    );
+                }
+            } finally {
+                if (active) {
+                    setFetching(false);
+                }
+            }
+        }
+
+        loadTrail();
+
+        return () => {
+            active = false;
+        };
+
+    }, [id, isEditing, user.id, user.role]);
 
     function handleChange(event) {
         const {
@@ -85,6 +171,8 @@ export default function CreateTrailPage() {
     async function handleSubmit(event) {
         event.preventDefault();
 
+        if (!canEdit || loading) return;
+
         setError("");
 
         if (image && image.size > 5 * 1024 * 1024) {
@@ -97,7 +185,10 @@ export default function CreateTrailPage() {
         const data = { ...form };
 
         for (const field of numericFields) {
-            if (data[field] === "") {
+            if (
+                data[field] === "" ||
+                data[field] === null
+            ) {
                 setError(
                     "Popunite sva numerička polja."
                 );
@@ -116,18 +207,28 @@ export default function CreateTrailPage() {
 
         setLoading(true);
 
-        let trailId = createdTrailId;
+        let trailId = savedTrailId;
 
         try {
             if (!trailId) {
-                const response = await api.post(
-                    "/trails",
-                    data
-                );
+                if (isEditing) {
+                    await api.put(
+                        `/trails/${id}`,
+                        data
+                    );
 
-                trailId = response.data.trail.id;
+                    trailId = id;
 
-                setCreatedTrailId(trailId);
+                } else {
+                    const response = await api.post(
+                        "/trails",
+                        data
+                    );
+
+                    trailId = response.data.trail.id;
+                }
+
+                setSavedTrailId(trailId);
             }
 
             if (image) {
@@ -147,7 +248,9 @@ export default function CreateTrailPage() {
                 );
             }
 
-            navigate("/trails");
+            navigate(`/trails/${trailId}`, {
+                replace: true
+            });
 
         } catch (error) {
             const message =
@@ -156,7 +259,7 @@ export default function CreateTrailPage() {
 
             if (trailId) {
                 setError(
-                    "Staza je kreirana, ali slika " +
+                    "Podaci staze su sačuvani, ali slika " +
                     "nije postavljena. " + message
                 );
             } else {
@@ -167,14 +270,44 @@ export default function CreateTrailPage() {
         }
     }
 
+    if (fetching) {
+        return (
+            <main className="page-container">
+                <p>Učitavanje staze...</p>
+            </main>
+        );
+    }
+
+    if (!canEdit) {
+        return (
+            <main className="page-container">
+                <p className="error-message">
+                    {error}
+                </p>
+
+                <Link to="/trails">
+                    Povratak na staze
+                </Link>
+            </main>
+        );
+    }
+
     return (
         <main className="page-container">
-            <Link to="/trails">
-                ← Povratak na staze
+            <Link to={
+                isEditing
+                    ? `/trails/${id}`
+                    : "/trails"
+            }>
+                ← Povratak
             </Link>
 
             <section className="form-card trail-form">
-                <h1>Nova planinarska staza</h1>
+                <h1>
+                    {isEditing
+                        ? "Uređivanje planinarske staze"
+                        : "Nova planinarska staza"}
+                </h1>
 
                 {error && (
                     <p className="error-message">
@@ -184,7 +317,7 @@ export default function CreateTrailPage() {
 
                 <form onSubmit={handleSubmit}>
                     <fieldset disabled={
-                        loading || Boolean(createdTrailId)
+                        loading || Boolean(savedTrailId)
                     }>
                         <legend>Osnovni podaci</legend>
 
@@ -224,18 +357,23 @@ export default function CreateTrailPage() {
                                     <option value="circular">
                                         Kružna
                                     </option>
+
                                     <option value="one-way">
                                         Jednosmjerna
                                     </option>
+
                                     <option value="summit">
                                         Uspon na vrh
                                     </option>
+
                                     <option value="ridge">
                                         Grebenska
                                     </option>
+
                                     <option value="riverside">
                                         Staza uz rijeku
                                     </option>
+
                                     <option value="other">
                                         Ostalo
                                     </option>
@@ -253,9 +391,11 @@ export default function CreateTrailPage() {
                                     <option value="easy">
                                         Laka
                                     </option>
+
                                     <option value="medium">
                                         Srednja
                                     </option>
+
                                     <option value="demanding">
                                         Zahtjevna
                                     </option>
@@ -350,14 +490,35 @@ export default function CreateTrailPage() {
                         </div>
                     </fieldset>
 
+                    {existingImage && (
+                        <div className="existing-trail-image">
+                            <p>Trenutna slika staze</p>
+
+                            <img
+                                src={getImageUrl(existingImage)}
+                                alt="Trenutna slika staze"
+                            />
+
+                            <small>
+                                Ako ne izaberete novu sliku,
+                                postojeća će biti zadržana.
+                            </small>
+                        </div>
+                    )}
+
                     <label>
-                        Slika staze
+                        {isEditing
+                            ? "Nova slika staze (opciono)"
+                            : "Slika staze"}
 
                         <input
+                            key={id || "new"}
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
                             onChange={event =>
-                                setImage(event.target.files[0])
+                                setImage(
+                                    event.target.files[0] || null
+                                )
                             }
                             disabled={loading}
                         />
@@ -369,14 +530,16 @@ export default function CreateTrailPage() {
                     >
                         {loading
                             ? "Čuvanje..."
-                            : createdTrailId
+                            : savedTrailId
                                 ? "Ponovi dodavanje slike"
-                                : "Objavi stazu"}
+                                : isEditing
+                                    ? "Sačuvaj izmjene"
+                                    : "Objavi stazu"}
                     </button>
 
-                    {createdTrailId && (
-                        <Link to="/trails">
-                            Nastavi bez slike
+                    {savedTrailId && (
+                        <Link to={`/trails/${savedTrailId}`}>
+                            Nastavi bez nove slike
                         </Link>
                     )}
                 </form>

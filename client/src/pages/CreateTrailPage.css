@@ -52,3 +52,21 @@
         grid-template-columns: 1fr;
     }
 }
+.existing-trail-image {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.existing-trail-image img {
+    width: 100%;
+    max-width: 400px;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.existing-trail-image small {
+    color: #647067;
+}

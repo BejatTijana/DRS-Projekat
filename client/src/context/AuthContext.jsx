@@ -2,7 +2,8 @@ import {
     createContext,
     useContext,
     useState,
-    useEffect
+    useEffect,
+    useCallback
 } from "react";
 
 import api from "../services/api";
@@ -26,22 +27,31 @@ export function AuthProvider({ children }) {
 
     const [loading, setLoading] = useState(true);
 
-    function clearSession() {
+    const clearSession = useCallback(() => {
         sessionStorage.removeItem("access_token");
         sessionStorage.removeItem("user");
 
         setToken(null);
         setUser(null);
-    }
+    }, []);
 
-    function updateUser(updatedUser) {
+    const updateUser = useCallback((updatedUser) => {
         sessionStorage.setItem(
             "user",
             JSON.stringify(updatedUser)
         );
 
-        setUser(updatedUser);
-    }
+        setUser(previous => {
+            if (
+                JSON.stringify(previous) ===
+                JSON.stringify(updatedUser)
+            ) {
+                return previous;
+            }
+
+            return updatedUser;
+        });
+    }, []);
 
     useEffect(() => {
         window.addEventListener(
@@ -55,13 +65,16 @@ export function AuthProvider({ children }) {
                 clearSession
             );
         };
-    }, []);
+    }, [clearSession]);
 
     useEffect(() => {
         let active = true;
 
         async function verifySession() {
-            if (!sessionStorage.getItem("access_token")) {
+            const currentToken =
+                sessionStorage.getItem("access_token");
+
+            if (!currentToken) {
                 if (active) {
                     clearSession();
                     setLoading(false);
@@ -73,11 +86,20 @@ export function AuthProvider({ children }) {
             try {
                 const response = await api.get("/users/me");
 
-                if (active) {
+                if (
+                    active &&
+                    sessionStorage.getItem("access_token")
+                        === currentToken
+                ) {
                     updateUser(response.data);
                 }
+
             } catch {
-                if (active) {
+                if (
+                    active &&
+                    sessionStorage.getItem("access_token")
+                        === currentToken
+                ) {
                     clearSession();
                 }
             } finally {
@@ -92,21 +114,63 @@ export function AuthProvider({ children }) {
         return () => {
             active = false;
         };
-    }, []);
+    }, [clearSession, updateUser]);
 
     useEffect(() => {
         if (!token) return;
 
-        const interval = setInterval(async () => {
+        let active = true;
+        let refreshing = false;
+
+        async function refreshUser() {
+            if (
+                refreshing ||
+                sessionStorage.getItem("access_token") !== token
+            ) {
+                return;
+            }
+
+            refreshing = true;
+
             try {
-                await api.get("/auth/verify");
+                const response = await api.get("/users/me");
+
+                if (
+                    active &&
+                    sessionStorage.getItem("access_token") === token
+                ) {
+                    updateUser(response.data);
+                }
+
             } catch {
                 // Invalid tokens are handled by the interceptor.
+                // Temporary network errors do not end the session.
+            } finally {
+                refreshing = false;
             }
-        }, 30000);
+        }
 
-        return () => clearInterval(interval);
-    }, [token]);
+        const interval = setInterval(
+            refreshUser,
+            30000
+        );
+
+        window.addEventListener(
+            "focus",
+            refreshUser
+        );
+
+        return () => {
+            active = false;
+
+            clearInterval(interval);
+
+            window.removeEventListener(
+                "focus",
+                refreshUser
+            );
+        };
+    }, [token, updateUser]);
 
     async function login(email, password) {
         const response = await api.post("/auth/login", {

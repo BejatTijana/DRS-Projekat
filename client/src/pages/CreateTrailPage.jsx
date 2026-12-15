@@ -1,0 +1,386 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import api from "../services/api";
+
+import "./CreateTrailPage.css";
+
+const initialForm = {
+    name: "",
+    mountain_massif: "",
+    trail_type: "circular",
+    distance_km: "",
+    elevation_gain_m: "",
+    highest_point_m: "",
+    latitude: "",
+    longitude: "",
+    recommended_season: "",
+    departure_time: "",
+    estimated_duration_minutes: "",
+    difficulty: "easy",
+    recommended_group_size: "",
+    equipment: "",
+    route_description: "",
+    is_marked: false,
+    has_water_source: false,
+    has_mountain_hut: false,
+    child_friendly: false,
+    pets_allowed: false
+};
+
+const numericFields = [
+    "distance_km",
+    "elevation_gain_m",
+    "highest_point_m",
+    "latitude",
+    "longitude",
+    "estimated_duration_minutes",
+    "recommended_group_size"
+];
+
+const numberInputs = [
+    ["distance_km", "Dužina staze (km)", 0.001, undefined, "any"],
+    ["elevation_gain_m", "Ukupan uspon (m)", 0, undefined, 1],
+    ["highest_point_m", "Najviša tačka (m)", undefined, undefined, 1],
+    ["latitude", "Geografska širina", -90, 90, "any"],
+    ["longitude", "Geografska dužina", -180, 180, "any"],
+    ["estimated_duration_minutes", "Trajanje (min)", 1, undefined, 1],
+    ["recommended_group_size", "Veličina grupe", 1, undefined, 1]
+];
+
+const tags = [
+    ["is_marked", "Markirana staza"],
+    ["has_water_source", "Izvor vode"],
+    ["has_mountain_hut", "Planinarski dom"],
+    ["child_friendly", "Pogodno za djecu"],
+    ["pets_allowed", "Dozvoljeni kućni ljubimci"]
+];
+
+export default function CreateTrailPage() {
+    const navigate = useNavigate();
+
+    const [form, setForm] = useState(initialForm);
+    const [image, setImage] = useState(null);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [createdTrailId, setCreatedTrailId] =
+        useState(null);
+
+    function handleChange(event) {
+        const {
+            name,
+            value,
+            type,
+            checked
+        } = event.target;
+
+        setForm(previous => ({
+            ...previous,
+            [name]: type === "checkbox"
+                ? checked
+                : value
+        }));
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+
+        setError("");
+
+        if (image && image.size > 5 * 1024 * 1024) {
+            setError(
+                "Slika ne smije biti veća od 5 MB."
+            );
+            return;
+        }
+
+        const data = { ...form };
+
+        for (const field of numericFields) {
+            if (data[field] === "") {
+                setError(
+                    "Popunite sva numerička polja."
+                );
+                return;
+            }
+
+            data[field] = Number(data[field]);
+
+            if (!Number.isFinite(data[field])) {
+                setError(
+                    "Numerički podaci nisu ispravni."
+                );
+                return;
+            }
+        }
+
+        setLoading(true);
+
+        let trailId = createdTrailId;
+
+        try {
+            if (!trailId) {
+                const response = await api.post(
+                    "/trails",
+                    data
+                );
+
+                trailId = response.data.trail.id;
+
+                setCreatedTrailId(trailId);
+            }
+
+            if (image) {
+                const imageData = new FormData();
+
+                imageData.append("image", image);
+
+                await api.post(
+                    `/trails/${trailId}/image`,
+                    imageData,
+                    {
+                        headers: {
+                            "Content-Type":
+                                "multipart/form-data"
+                        }
+                    }
+                );
+            }
+
+            navigate("/trails");
+
+        } catch (error) {
+            const message =
+                error.response?.data?.message ||
+                "Došlo je do greške.";
+
+            if (trailId) {
+                setError(
+                    "Staza je kreirana, ali slika " +
+                    "nije postavljena. " + message
+                );
+            } else {
+                setError(message);
+            }
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    return (
+        <main className="page-container">
+            <Link to="/trails">
+                ← Povratak na staze
+            </Link>
+
+            <section className="form-card trail-form">
+                <h1>Nova planinarska staza</h1>
+
+                {error && (
+                    <p className="error-message">
+                        {error}
+                    </p>
+                )}
+
+                <form onSubmit={handleSubmit}>
+                    <fieldset disabled={
+                        loading || Boolean(createdTrailId)
+                    }>
+                        <legend>Osnovni podaci</legend>
+
+                        <div className="trail-form-grid">
+                            <label>
+                                Naziv staze
+
+                                <input
+                                    name="name"
+                                    value={form.name}
+                                    onChange={handleChange}
+                                    maxLength={150}
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Planinski masiv
+
+                                <input
+                                    name="mountain_massif"
+                                    value={form.mountain_massif}
+                                    onChange={handleChange}
+                                    maxLength={150}
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Tip staze
+
+                                <select
+                                    name="trail_type"
+                                    value={form.trail_type}
+                                    onChange={handleChange}
+                                >
+                                    <option value="circular">
+                                        Kružna
+                                    </option>
+                                    <option value="one-way">
+                                        Jednosmjerna
+                                    </option>
+                                    <option value="summit">
+                                        Uspon na vrh
+                                    </option>
+                                    <option value="ridge">
+                                        Grebenska
+                                    </option>
+                                    <option value="riverside">
+                                        Staza uz rijeku
+                                    </option>
+                                    <option value="other">
+                                        Ostalo
+                                    </option>
+                                </select>
+                            </label>
+
+                            <label>
+                                Težina
+
+                                <select
+                                    name="difficulty"
+                                    value={form.difficulty}
+                                    onChange={handleChange}
+                                >
+                                    <option value="easy">
+                                        Laka
+                                    </option>
+                                    <option value="medium">
+                                        Srednja
+                                    </option>
+                                    <option value="demanding">
+                                        Zahtjevna
+                                    </option>
+                                </select>
+                            </label>
+
+                            {numberInputs.map(
+                                ([name, label, min, max, step]) => (
+                                    <label key={name}>
+                                        {label}
+
+                                        <input
+                                            name={name}
+                                            type="number"
+                                            value={form[name]}
+                                            onChange={handleChange}
+                                            min={min}
+                                            max={max}
+                                            step={step}
+                                            required
+                                        />
+                                    </label>
+                                )
+                            )}
+
+                            <label>
+                                Preporučena sezona
+
+                                <input
+                                    name="recommended_season"
+                                    value={form.recommended_season}
+                                    onChange={handleChange}
+                                    maxLength={100}
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Vrijeme polaska
+
+                                <input
+                                    name="departure_time"
+                                    type="time"
+                                    value={form.departure_time}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </label>
+                        </div>
+
+                        <label>
+                            Potrebna oprema
+
+                            <textarea
+                                name="equipment"
+                                value={form.equipment}
+                                onChange={handleChange}
+                                maxLength={5000}
+                                rows={4}
+                                required
+                            />
+                        </label>
+
+                        <label>
+                            Opis rute po dionicama
+
+                            <textarea
+                                name="route_description"
+                                value={form.route_description}
+                                onChange={handleChange}
+                                maxLength={10000}
+                                rows={6}
+                                required
+                            />
+                        </label>
+
+                        <h3>Dodatne oznake</h3>
+
+                        <div className="trail-checkboxes">
+                            {tags.map(([name, label]) => (
+                                <label key={name}>
+                                    <input
+                                        type="checkbox"
+                                        name={name}
+                                        checked={form[name]}
+                                        onChange={handleChange}
+                                    />
+
+                                    {label}
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+
+                    <label>
+                        Slika staze
+
+                        <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={event =>
+                                setImage(event.target.files[0])
+                            }
+                            disabled={loading}
+                        />
+                    </label>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading
+                            ? "Čuvanje..."
+                            : createdTrailId
+                                ? "Ponovi dodavanje slike"
+                                : "Objavi stazu"}
+                    </button>
+
+                    {createdTrailId && (
+                        <Link to="/trails">
+                            Nastavi bez slike
+                        </Link>
+                    )}
+                </form>
+            </section>
+        </main>
+    );
+}

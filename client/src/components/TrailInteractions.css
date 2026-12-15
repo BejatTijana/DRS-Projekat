@@ -1,0 +1,41 @@
+.rating-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.rating-average {
+    color: #b7791f;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.star {
+    background: transparent;
+    border: none;
+    color: #d1d5db;
+    font-size: 38px;
+    padding: 4px;
+    cursor: pointer;
+}
+
+.star.selected {
+    color: #e5a823;
+}
+
+.star:hover {
+    color: #b7791f;
+}
+
+.star:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}

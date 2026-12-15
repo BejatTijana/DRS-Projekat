@@ -22,6 +22,11 @@ interaction_bp = Blueprint(
 @jwt_required()
 def rate_trail(trail_id):
 
+    if current_user.role not in ("hiker", "author"):
+        return jsonify({
+            "message": "Only hikers and authors can rate trails."
+        }), 403
+
     trail = db.session.get(Trail, trail_id)
 
     if trail is None:
@@ -102,6 +107,11 @@ def get_ratings(trail_id):
 @jwt_required()
 def add_favorite(trail_id):
 
+    if current_user.role not in ("hiker", "author"):
+        return jsonify({
+            "message": "Only hikers and authors can add favorites."
+        }), 403
+
     trail = db.session.get(Trail, trail_id)
 
     if trail is None:
@@ -138,6 +148,11 @@ def add_favorite(trail_id):
 @jwt_required()
 def remove_favorite(trail_id):
 
+    if current_user.role not in ("hiker", "author"):
+        return jsonify({
+            "message": "Access denied."
+        }), 403
+
     favorite = Favorite.query.filter_by(
         user_id=current_user.id,
         trail_id=trail_id
@@ -162,6 +177,11 @@ def remove_favorite(trail_id):
 )
 @jwt_required()
 def get_favorites():
+
+    if current_user.role not in ("hiker", "author"):
+        return jsonify({
+            "message": "Access denied."
+        }), 403
 
     trails = Trail.query.join(
         Favorite,

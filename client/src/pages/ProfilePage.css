@@ -1,0 +1,61 @@
+.profile-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: start;
+    gap: 25px;
+}
+
+.profile-summary {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.profile-avatar,
+.profile-avatar-placeholder {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    margin: 10px auto;
+}
+
+.profile-avatar {
+    display: block;
+    object-fit: cover;
+}
+
+.profile-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dce8dc;
+    color: #315b42;
+    font-size: 42px;
+    font-weight: bold;
+}
+
+.profile-summary form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.profile-summary input {
+    width: 100%;
+}
+
+.profile-form {
+    width: 100%;
+    margin: 0;
+}
+
+.author-request {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #dfe6dd;
+}
+
+@media (max-width: 750px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}

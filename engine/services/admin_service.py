@@ -1,9 +1,12 @@
+from datetime import datetime, timezone
+
 from extensions import db
 from models.role_request import RoleRequest
 from models.user import User
 
 
 def create_role_request(user):
+
     user = db.session.execute(
         db.select(User)
         .filter_by(id=user.id)
@@ -32,6 +35,71 @@ def create_role_request(user):
     )
 
     db.session.add(role_request)
+    db.session.commit()
+
+    return role_request
+
+
+def review_role_request(
+    request_id,
+    admin_id,
+    approved,
+    reason=None
+):
+
+    role_request = db.session.execute(
+        db.select(RoleRequest)
+        .filter_by(id=request_id)
+        .with_for_update()
+    ).scalar_one_or_none()
+
+    if role_request is None:
+        raise LookupError("Role request not found.")
+
+    if role_request.status != "pending":
+        raise ValueError(
+            "This request has already been reviewed."
+        )
+
+    user = db.session.execute(
+        db.select(User)
+        .filter_by(id=role_request.user_id)
+        .with_for_update()
+    ).scalar_one_or_none()
+
+    if user is None:
+        raise LookupError("User not found.")
+
+    if user.role != "hiker":
+        raise ValueError(
+            "User is no longer eligible."
+        )
+
+    if approved:
+        user.role = "author"
+        role_request.status = "approved"
+        role_request.rejection_reason = None
+
+    else:
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(
+                "Rejection reason is required."
+            )
+
+        if len(reason.strip()) > 2000:
+            raise ValueError(
+                "Rejection reason is too long."
+            )
+
+        role_request.status = "rejected"
+        role_request.rejection_reason = reason.strip()
+
+    role_request.reviewed_by = admin_id
+
+    role_request.reviewed_at = datetime.now(
+        timezone.utc
+    )
+
     db.session.commit()
 
     return role_request

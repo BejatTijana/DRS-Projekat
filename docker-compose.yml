@@ -51,7 +51,30 @@ services:
       - client_node_modules:/app/node_modules
     depends_on:
       - engine
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  email-worker:
+    build: ./engine
+    env_file:
+      - .env
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_FROM: noreply@drs.local
+    volumes:
+      - ./engine:/app
+    command: python email_worker.py
+    depends_on:
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
 volumes:
   postgres_data:
   redis_data:
   client_node_modules:
+  

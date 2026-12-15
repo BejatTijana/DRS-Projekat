@@ -1,17 +1,7 @@
-main {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 24px;
+#root {
+    min-height: 100vh;
 }
 
-h1 {
-    color: #245c36;
-}
-
-p {
-    font-size: 18px;
-    line-height: 1.6;
-}
 .navbar {
     display: flex;
     align-items: center;
@@ -19,7 +9,7 @@ p {
     flex-wrap: wrap;
     gap: 20px;
     padding: 18px 30px;
-    background-color: #244c3a;
+    background: #244c3a;
     color: white;
 }
 
@@ -41,21 +31,155 @@ p {
 }
 
 .role-label {
-    background-color: #416b54;
+    background: #416b54;
     padding: 6px 12px;
     border-radius: 6px;
 }
 
 .navbar button {
-    background-color: white;
+    background: white;
     color: #244c3a;
     border: none;
     border-radius: 6px;
     padding: 10px 16px;
-    cursor: pointer;
     font-weight: bold;
 }
 
-.navbar button:hover {
-    background-color: #e1eee5;
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.hero {
+    padding: 60px 40px;
+    background: linear-gradient(
+        120deg,
+        #244c3a,
+        #64866a
+    );
+    color: white;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    margin: 15px 0;
+}
+
+.hero p {
+    max-width: 650px;
+    line-height: 1.7;
+}
+
+.hero-label {
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #dfe6dd;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px;
+    background: #f4f6f2;
+    border-radius: 8px;
+}
+
+.status-online {
+    color: #228044;
+}
+
+.status-offline,
+.error-message {
+    color: #b42318;
+}
+
+.success-message {
+    color: #228044;
+}
+
+.form-card {
+    width: min(600px, 92%);
+    margin: 35px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #dfe6dd;
+}
+
+.form-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: bold;
+}
+
+.form-card input,
+.form-card select,
+.form-card textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5cb;
+    border-radius: 6px;
+    background: white;
+    color: #24372b;
+}
+
+.form-card button,
+.primary-button {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #315b42;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    text-decoration: none;
+}
+
+.form-card button:hover,
+.primary-button:hover {
+    background: #244c3a;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 15px;
+    }
+
+    .hero {
+        padding: 30px 20px;
+    }
+
+    .form-card {
+        padding: 20px;
+    }
 }

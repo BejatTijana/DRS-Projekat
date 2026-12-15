@@ -7,7 +7,7 @@ from extensions import db
 from models.role_request import RoleRequest
 from models.user import User
 from services.email_service import notify_role_decision
-
+from services.notification_service import publish_role_request
 
 def create_role_request(user):
 
@@ -40,6 +40,8 @@ def create_role_request(user):
 
     db.session.add(role_request)
     db.session.commit()
+
+    publish_role_request(role_request)
 
     return role_request
 

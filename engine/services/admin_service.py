@@ -1,8 +1,12 @@
 from datetime import datetime, timezone
 
+from flask import current_app
+from redis.exceptions import RedisError
+
 from extensions import db
 from models.role_request import RoleRequest
 from models.user import User
+from services.email_service import notify_role_decision
 
 
 def create_role_request(user):
@@ -100,9 +104,27 @@ def review_role_request(
         timezone.utc
     )
 
+    recipient = user.email
+    rejection_reason = role_request.rejection_reason
+
     db.session.commit()
 
+    try:
+        notify_role_decision(
+            recipient=recipient,
+            approved=approved,
+            reason=rejection_reason
+        )
+
+    except RedisError:
+        current_app.logger.exception(
+            "Role decision saved, but email "
+            "could not be queued."
+        )
+
     return role_request
+
+
 def delete_user_account(user_id, admin_id):
 
     if user_id == admin_id:

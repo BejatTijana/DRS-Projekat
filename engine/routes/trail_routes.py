@@ -3,6 +3,7 @@ from flask_jwt_extended import jwt_required, current_user
 
 from extensions import db
 from models.trail import Trail
+from services.image_service import save_image
 
 from services.trail_service import (
     validate_trail,
@@ -138,4 +139,51 @@ def remove_trail(trail_id):
 
     return jsonify({
         "message": "Trail deleted successfully."
+    }), 200
+
+
+@trail_bp.route(
+    "/<int:trail_id>/image",
+    methods=["POST"]
+)
+@jwt_required()
+def upload_trail_image(trail_id):
+
+    trail = db.session.get(Trail, trail_id)
+
+    if trail is None:
+        return jsonify({
+            "message": "Trail not found."
+        }), 404
+
+    if (
+        current_user.role != "author"
+        or trail.author_id != current_user.id
+    ):
+        return jsonify({
+            "message": "Access denied."
+        }), 403
+
+    file = request.files.get("image")
+
+    try:
+        image_path = save_image(
+            file,
+            "trails"
+        )
+
+        trail.image = image_path
+
+        db.session.commit()
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return jsonify({
+            "message": str(error)
+        }), 400
+
+    return jsonify({
+        "message": "Trail image uploaded successfully.",
+        "trail": trail.to_dict()
     }), 200

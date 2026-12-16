@@ -17,7 +17,6 @@ export default function Navbar() {
     } = useAuth();
 
     const navigate = useNavigate();
-
     const [error, setError] = useState("");
 
     async function handleLogout() {
@@ -55,6 +54,12 @@ export default function Navbar() {
                             {user.role === "author" && (
                                 <Link to="/trails/new">
                                     Nova staza
+                                </Link>
+                            )}
+
+                            {["hiker", "author"].includes(user.role) && (
+                                <Link to="/favorites">
+                                    Omiljene staze
                                 </Link>
                             )}
 

@@ -11,6 +11,7 @@ import { getImageUrl } from "../services/images";
 import { useAuth } from "../context/AuthContext";
 
 import TrailComments from "../components/TrailComments";
+import TrailInteractions from "../components/TrailInteractions";
 
 import "./TrailDetailsPage.css";
 
@@ -237,6 +238,11 @@ export default function TrailDetailsPage() {
                     {trail.route_description}
                 </p>
             </section>
+
+            <TrailInteractions
+             key={`interactions-${trail.id}`}
+             trail={trail}
+            />
 
             <TrailComments
                 key={trail.id}

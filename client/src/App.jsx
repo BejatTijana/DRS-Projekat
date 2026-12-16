@@ -15,6 +15,9 @@ import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import TrailsPage from "./pages/TrailsPage";
 import CreateTrailPage from "./pages/CreateTrailPage";
+import TrailDetailsPage from "./pages/TrailDetailsPage";
+import FavoritesPage from "./pages/FavoritesPage";
+import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 import "./App.css";
@@ -49,10 +52,7 @@ export default function App() {
                         path="/profile"
                         element={
                             <ProtectedRoute
-                                allowedRoles={[
-                                    "hiker",
-                                    "author"
-                                ]}
+                                allowedRoles={["hiker", "author"]}
                             >
                                 <ProfilePage />
                             </ProtectedRoute>
@@ -75,6 +75,48 @@ export default function App() {
                                 allowedRoles={["author"]}
                             >
                                 <CreateTrailPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/trails/:id"
+                        element={
+                            <ProtectedRoute>
+                                <TrailDetailsPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/trails/:id/edit"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["author"]}
+                            >
+                                <CreateTrailPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/favorites"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["hiker", "author"]}
+                            >
+                                <FavoritesPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/admin"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["admin"]}
+                            >
+                                <AdminPage />
                             </ProtectedRoute>
                         }
                     />

@@ -1,3 +1,7 @@
+import json
+from pathlib import Path
+from flask import current_app
+
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
 
@@ -23,12 +27,26 @@ trail_bp = Blueprint(
 @trail_bp.route("", methods=["POST"])
 @jwt_required()
 def add_trail():
+
     if current_user.role != "author":
         return jsonify({
             "message": "Author access required."
         }), 403
 
-    data = request.get_json(silent=True)
+    if not request.files.get("image"):
+        return jsonify({
+            "message": "Trail image is required."
+        }), 400
+
+    try:
+        data = json.loads(
+            request.form.get("data", "")
+        )
+
+    except (ValueError, TypeError):
+        return jsonify({
+            "message": "Invalid request."
+        }), 400
 
     if not isinstance(data, dict):
         return jsonify({
@@ -42,7 +60,45 @@ def add_trail():
             "message": error
         }), 400
 
-    trail = create_trail(data, current_user.id)
+    image_path = None
+
+    try:
+        image_path = save_image(
+            request.files.get("image"),
+            "trails"
+        )
+
+        trail = create_trail(
+            data,
+            current_user.id,
+            image_path
+        )
+
+    except ValueError as error:
+        db.session.rollback()
+
+        if image_path:
+            (
+                Path(current_app.root_path)
+                / "uploads"
+                / image_path
+            ).unlink(missing_ok=True)
+
+        return jsonify({
+            "message": str(error)
+        }), 400
+
+    except Exception:
+        db.session.rollback()
+
+        if image_path:
+            (
+                Path(current_app.root_path)
+                / "uploads"
+                / image_path
+            ).unlink(missing_ok=True)
+
+        raise
 
     return jsonify({
         "message": "Trail created successfully.",

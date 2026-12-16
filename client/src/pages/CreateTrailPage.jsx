@@ -168,107 +168,131 @@ export default function CreateTrailPage() {
         }));
     }
 
-    async function handleSubmit(event) {
-        event.preventDefault();
+async function handleSubmit(event) {
+    event.preventDefault();
 
-        if (!canEdit || loading) return;
+    if (!canEdit || loading) return;
 
-        setError("");
+    setError("");
 
-        if (image && image.size > 5 * 1024 * 1024) {
+    if (!existingImage && !image) {
+        setError("Slika staze je obavezna.");
+        return;
+    }
+
+    if (image && image.size > 5 * 1024 * 1024) {
+        setError(
+            "Slika ne smije biti veća od 5 MB."
+        );
+        return;
+    }
+
+    const data = { ...form };
+
+    for (const field of numericFields) {
+        if (
+            data[field] === "" ||
+            data[field] === null
+        ) {
             setError(
-                "Slika ne smije biti veća od 5 MB."
+                "Popunite sva numerička polja."
             );
             return;
         }
 
-        const data = { ...form };
+        data[field] = Number(data[field]);
 
-        for (const field of numericFields) {
-            if (
-                data[field] === "" ||
-                data[field] === null
-            ) {
-                setError(
-                    "Popunite sva numerička polja."
-                );
-                return;
-            }
-
-            data[field] = Number(data[field]);
-
-            if (!Number.isFinite(data[field])) {
-                setError(
-                    "Numerički podaci nisu ispravni."
-                );
-                return;
-            }
-        }
-
-        setLoading(true);
-
-        let trailId = savedTrailId;
-
-        try {
-            if (!trailId) {
-                if (isEditing) {
-                    await api.put(
-                        `/trails/${id}`,
-                        data
-                    );
-
-                    trailId = id;
-
-                } else {
-                    const response = await api.post(
-                        "/trails",
-                        data
-                    );
-
-                    trailId = response.data.trail.id;
-                }
-
-                setSavedTrailId(trailId);
-            }
-
-            if (image) {
-                const imageData = new FormData();
-
-                imageData.append("image", image);
-
-                await api.post(
-                    `/trails/${trailId}/image`,
-                    imageData,
-                    {
-                        headers: {
-                            "Content-Type":
-                                "multipart/form-data"
-                        }
-                    }
-                );
-            }
-
-            navigate(`/trails/${trailId}`, {
-                replace: true
-            });
-
-        } catch (error) {
-            const message =
-                error.response?.data?.message ||
-                "Došlo je do greške.";
-
-            if (trailId) {
-                setError(
-                    "Podaci staze su sačuvani, ali slika " +
-                    "nije postavljena. " + message
-                );
-            } else {
-                setError(message);
-            }
-        } finally {
-            setLoading(false);
+        if (!Number.isFinite(data[field])) {
+            setError(
+                "Numerički podaci nisu ispravni."
+            );
+            return;
         }
     }
+
+    setLoading(true);
+
+    let trailId = savedTrailId;
+
+    try {
+        if (!isEditing) {
+            const formData = new FormData();
+
+            formData.append(
+                "data",
+                JSON.stringify(data)
+            );
+
+            formData.append("image", image);
+
+            const response = await api.post(
+                "/trails",
+                formData,
+                {
+                    headers: {
+                        "Content-Type":
+                            "multipart/form-data"
+                    }
+                }
+            );
+
+            navigate(
+                `/trails/${response.data.trail.id}`,
+                { replace: true }
+            );
+
+            return;
+        }
+
+        if (!trailId) {
+            await api.put(
+                `/trails/${id}`,
+                data
+            );
+
+            trailId = id;
+            setSavedTrailId(trailId);
+        }
+
+        if (image) {
+            const imageData = new FormData();
+
+            imageData.append("image", image);
+
+            await api.post(
+                `/trails/${trailId}/image`,
+                imageData,
+                {
+                    headers: {
+                        "Content-Type":
+                            "multipart/form-data"
+                    }
+                }
+            );
+        }
+
+        navigate(`/trails/${trailId}`, {
+            replace: true
+        });
+
+    } catch (error) {
+        const message =
+            error.response?.data?.message ||
+            "Došlo je do greške.";
+
+        if (isEditing && trailId) {
+            setError(
+                "Podaci staze su sačuvani, ali slika " +
+                "nije postavljena. " + message
+            );
+        } else {
+            setError(message);
+        }
+
+    } finally {
+        setLoading(false);
+    }
+}
 
     if (fetching) {
         return (
@@ -537,7 +561,7 @@ export default function CreateTrailPage() {
                                     : "Objavi stazu"}
                     </button>
 
-                    {savedTrailId && (
+                    {savedTrailId && existingImage && (
                         <Link to={`/trails/${savedTrailId}`}>
                             Nastavi bez nove slike
                         </Link>

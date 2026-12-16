@@ -6,6 +6,18 @@ from extensions import db
 from models.user import User
 
 
+ALLOWED_GENDERS = {"female", "male", "other"}
+
+PROFILE_LIMITS = {
+    "first_name": 100,
+    "last_name": 100,
+    "gender": 30,
+    "country": 100,
+    "street": 150,
+    "street_number": 20
+}
+
+
 def validate_registration(data):
 
     required_fields = [
@@ -28,11 +40,16 @@ def validate_registration(data):
 
     email = data["email"].strip().lower()
 
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    if len(email) > 255 or not re.fullmatch(
+        r"[^@\s]+@[^@\s]+\.[^@\s]+", email
+    ):
         return "Invalid email address."
 
-    if len(data["password"]) < 8:
-        return "Password must contain at least 8 characters."
+    if not 8 <= len(data["password"]) <= 128:
+        return "Password must contain 8 to 128 characters."
+
+    if data["gender"].strip() not in ALLOWED_GENDERS:
+        return "Invalid gender."
 
     try:
         birth_date = date.fromisoformat(data["birth_date"])
@@ -43,17 +60,7 @@ def validate_registration(data):
     except ValueError:
         return "Invalid birth date."
 
-    limits = {
-        "first_name": 100,
-        "last_name": 100,
-        "email": 255,
-        "gender": 30,
-        "country": 100,
-        "street": 150,
-        "street_number": 20
-    }
-
-    for field, limit in limits.items():
+    for field, limit in PROFILE_LIMITS.items():
         if len(data[field].strip()) > limit:
             return f"Field '{field}' is too long."
 
@@ -81,24 +88,19 @@ def create_user(data):
 
     return user
 
-def update_user(user, data):
-    limits = {
-        "first_name": 100,
-        "last_name": 100,
-        "gender": 30,
-        "country": 100,
-        "street": 150,
-        "street_number": 20
-    }
 
-    allowed_fields = set(limits) | {"email", "birth_date"}
+def update_user(user, data):
+
+    allowed_fields = set(PROFILE_LIMITS) | {
+        "email", "birth_date"
+    }
 
     if set(data) - allowed_fields:
         raise ValueError("Invalid profile fields.")
 
     updates = {}
 
-    for field, limit in limits.items():
+    for field, limit in PROFILE_LIMITS.items():
         if field in data:
             value = data[field]
 
@@ -109,6 +111,10 @@ def update_user(user, data):
                 raise ValueError(f"Field '{field}' is too long.")
 
             updates[field] = value.strip()
+
+    if "gender" in updates:
+        if updates["gender"] not in ALLOWED_GENDERS:
+            raise ValueError("Invalid gender.")
 
     if "email" in data:
         if not isinstance(data["email"], str):

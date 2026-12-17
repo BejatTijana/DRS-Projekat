@@ -1,70 +1,550 @@
-# DRS - KT1 API
 
-Base URL: http://localhost:5000/api
+# TRAG — KT1 API Documentation
 
-## Authentication - Tijana Bejat
+## Base URL
+
+http://localhost:5000/api
+
+WebSocket:
+
+ws://localhost:5000/ws/admin
+
+## Authentication
+
+Protected endpoints require the following header:
+
+    Authorization: Bearer <JWT>
+
+JSON requests use:
+
+    Content-Type: application/json
+
+Image uploads use:
+
+    Content-Type: multipart/form-data
+
+## Roles
+
+- hiker
+- author
+- admin
+
+Database identifiers are integers.
+JSON field names use snake_case.
+
+---
+
+## 1. Authentication — Tijana Bejat
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /auth/login | Public |
+| POST | /auth/logout | Authenticated |
+| GET | /auth/verify | Authenticated |
+
+### Login
 
 POST /auth/login
+
+Request:
+
+    {
+        "email": "user@example.com",
+        "password": "Test123!"
+    }
+
+Successful response contains:
+
+- message
+- access_token
+- user
+
+Status: 200 OK.
+
+Invalid credentials return 401.
+
+After three failed login attempts, the account
+is temporarily locked for 15 minutes.
+
+Locked accounts return 429 with retry_after
+expressed in seconds.
+
+A successful login clears previous failed attempts.
+
+### Logout
+
 POST /auth/logout
 
-## Users - Tijana Blagojevic
+Requires a valid JWT.
+
+The token identifier is stored in the Redis
+blacklist until token expiration.
+
+Status: 200 OK.
+
+### Verify token
+
+GET /auth/verify
+
+Verifies that the token is valid, not revoked,
+and belongs to an existing user.
+
+Status: 200 OK.
+
+---
+
+## 2. User management — Tijana Blagojevic
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /auth/register | Public |
+| GET | /users/me | Authenticated |
+| PUT | /users/me | Authenticated |
+| POST | /users/me/image | Authenticated |
+
+### Registration
 
 POST /auth/register
+
+Request:
+
+    {
+        "first_name": "Ana",
+        "last_name": "Jovanovic",
+        "email": "ana@example.com",
+        "password": "Test123!",
+        "birth_date": "2001-06-10",
+        "gender": "female",
+        "country": "Serbia",
+        "street": "Dunavska",
+        "street_number": "15"
+    }
+
+Validation:
+
+- Required fields must not be empty.
+- Email must have a valid format.
+- Email must be unique.
+- Password length must be between 8 and 128 characters.
+- Birth date must be valid and not in the future.
+- Gender must be female, male or other.
+
+The default role is hiker.
+
+Status: 201 Created.
+
+Duplicate email: 409 Conflict.
+
+### Get profile
+
 GET /users/me
+
+Returns the authenticated user's profile.
+
+Password hashes are never included in the response.
+
+### Update profile
+
 PUT /users/me
+
+Supported fields:
+
+- first_name
+- last_name
+- email
+- birth_date
+- gender
+- country
+- street
+- street_number
+
+Role and password hash cannot be modified
+through this endpoint.
+
+### Profile image
+
 POST /users/me/image
 
-## Ratings and favorites - Tijana Blagojevic
+Multipart form field:
 
-POST /trails/{id}/ratings
-GET /trails/{id}/ratings
-POST /trails/{id}/favorite
-DELETE /trails/{id}/favorite
-GET /users/me/favorites
+    image
 
-## Administration - Teodora
+Supported formats:
+
+- JPEG
+- PNG
+- WebP
+
+Maximum file size: 5 MB.
+
+---
+
+## 3. Administration — Teodora
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /role-requests | Hiker |
+| GET | /admin/users | Admin |
+| DELETE | /admin/users/{id} | Admin |
+| GET | /admin/role-requests | Admin |
+| POST | /admin/role-requests/{id}/approve | Admin |
+| POST | /admin/role-requests/{id}/reject | Admin |
+
+### Request author role
 
 POST /role-requests
-GET /admin/users
-DELETE /admin/users/{id}
-GET /admin/role-requests
+
+Creates a pending author role request.
+
+A user cannot have multiple pending requests.
+
+Status: 201 Created.
+
+### Approve request
+
 POST /admin/role-requests/{id}/approve
+
+Changes the user's role from hiker to author.
+
+Updates the request status to approved.
+
+Queues an email notification.
+
+### Reject request
+
 POST /admin/role-requests/{id}/reject
 
-WebSocket: /ws/admin
+Request:
 
-## Trails - Jovana
+    {
+        "reason": "Additional verification is required."
+    }
 
-GET /trails
-GET /trails/{id}
+The rejection reason is mandatory.
+
+Updates the request status to rejected.
+
+Queues an email containing the rejection reason.
+
+### Delete user
+
+DELETE /admin/users/{id}
+
+Administrators can delete non-administrator accounts.
+
+An administrator cannot delete their own account
+or another administrator account.
+
+Tokens belonging to deleted users are rejected.
+
+### WebSocket notifications
+
+URL:
+
+    ws://localhost:5000/ws/admin
+
+After connecting, the client sends:
+
+    {
+        "token": "<JWT>"
+    }
+
+The server validates the token and administrator role.
+
+Successful connection:
+
+    {
+        "type": "connected",
+        "message": "Admin WebSocket connected."
+    }
+
+New role request notification:
+
+    {
+        "type": "new_role_request",
+        "request": {}
+    }
+
+The request object contains the newly created
+role request data.
+
+Notifications are distributed through Redis Pub/Sub.
+
+### Email processing
+
+Email tasks are stored in a Redis queue.
+
+The separate Email Worker retrieves tasks and
+sends messages using SMTP.
+
+Local testing interface:
+
+http://localhost:8025
+
+---
+
+## 4. Trail management — Jovana
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /trails | Authenticated |
+| GET | /trails/{id} | Authenticated |
+| POST | /trails | Author |
+| PUT | /trails/{id} | Owner |
+| DELETE | /trails/{id} | Owner |
+| POST | /trails/{id}/image | Owner |
+
+### Create trail
+
 POST /trails
+
+Content-Type: multipart/form-data
+
+Required multipart fields:
+
+- data — JSON-encoded trail information.
+- image — trail image file.
+
+Example JSON value for the data field:
+
+    {
+        "name": "Fruska Gora Trail",
+        "mountain_massif": "Fruska Gora",
+        "trail_type": "circular",
+        "distance_km": 12.5,
+        "elevation_gain_m": 450,
+        "highest_point_m": 539,
+        "latitude": 45.15,
+        "longitude": 19.75,
+        "recommended_season": "Spring",
+        "departure_time": "08:00",
+        "estimated_duration_minutes": 240,
+        "difficulty": "medium",
+        "recommended_group_size": 5,
+        "equipment": "Hiking shoes and water",
+        "route_description": "Example hiking route",
+        "is_marked": true,
+        "has_water_source": true,
+        "has_mountain_hut": false,
+        "child_friendly": false,
+        "pets_allowed": true
+    }
+
+The values above are illustrative test data.
+
+The image is mandatory when creating a trail.
+
+Supported image formats:
+
+- JPEG
+- PNG
+- WebP
+
+Maximum image size: 5 MB.
+
+Allowed trail types:
+
+- circular
+- one-way
+- summit
+- ridge
+- riverside
+- other
+
+Allowed difficulty values:
+
+- easy
+- medium
+- demanding
+
+Status: 201 Created.
+
+### Update trail
+
 PUT /trails/{id}
-DELETE /trails/{id}
+
+Accepts a JSON object containing trail fields
+that should be updated.
+
+Only the original author can modify the trail.
+
+The existing image is preserved unless replaced
+through the image endpoint.
+
+### Replace trail image
+
 POST /trails/{id}/image
 
-## Comments - Jovana
+Multipart form field:
 
-GET /trails/{id}/comments
+    image
+
+Only the original author can replace the image.
+
+### Delete trail
+
+DELETE /trails/{id}
+
+Only the original author can delete the trail.
+
+Unauthorized modifications return 403 Forbidden.
+
+---
+
+## 5. Ratings and favorites — Tijana Blagojevic
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /trails/{id}/ratings | Hiker or Author |
+| GET | /trails/{id}/ratings | Authenticated |
+| POST | /trails/{id}/favorite | Hiker or Author |
+| DELETE | /trails/{id}/favorite | Hiker or Author |
+| GET | /users/me/favorites | Hiker or Author |
+
+### Rate trail
+
+POST /trails/{id}/ratings
+
+Request:
+
+    {
+        "value": 5
+    }
+
+Rating values must be integers between 1 and 5.
+
+Each user can have one rating per trail.
+
+Submitting another rating updates the existing one.
+
+Authors cannot rate their own trails.
+
+### Get ratings
+
+GET /trails/{id}/ratings
+
+Response contains:
+
+    {
+        "average": 4.5,
+        "count": 2,
+        "ratings": []
+    }
+
+The ratings array contains individual rating records.
+
+### Favorites
+
+POST /trails/{id}/favorite
+
+Adds a trail to the authenticated user's favorites.
+
+Duplicate favorite records are prevented.
+
+DELETE /trails/{id}/favorite
+
+Removes a trail from favorites.
+
+GET /users/me/favorites
+
+Returns the authenticated user's favorite trails.
+
+Authors cannot add their own trails to favorites.
+
+---
+
+## 6. Comments — Jovana
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /trails/{id}/comments | Authenticated |
+| POST | /trails/{id}/comments | Hiker or Author |
+
+### Create comment
+
 POST /trails/{id}/comments
 
-## Common conventions
+Request:
 
-Roles: hiker, author, admin
+    {
+        "title": "Great trail",
+        "text": "A very enjoyable hiking experience."
+    }
 
-Authentication:
-Authorization: Bearer <JWT>
+Title and text are mandatory.
 
-JSON field names: snake_case
+Maximum title length: 150 characters.
 
-Database identifiers: integer
+Maximum text length: 5000 characters.
 
-HTTP status codes:
-200 - OK
-201 - Created
-400 - Bad Request
-401 - Unauthorized
-403 - Forbidden
-404 - Not Found
-409 - Conflict
-429 - Too Many Requests
-500 - Internal Server Error
+Authors cannot comment on their own trails.
+
+Status: 201 Created.
+
+### Get comments
+
+GET /trails/{id}/comments
+
+Returns comments associated with the trail.
+
+Comments are ordered by creation time,
+newest first.
+
+---
+
+## 7. Images
+
+GET /images/{category}/{filename}
+
+Public endpoint for retrieving uploaded images.
+
+Supported categories:
+
+- profiles
+- trails
+- comments
+
+The comments category is reserved for
+extended comment functionality.
+
+---
+
+## 8. System health
+
+GET /health
+
+Checks the availability of:
+
+- Engine
+- PostgreSQL
+- Redis
+
+Successful response:
+
+    {
+        "engine": true,
+        "database": true,
+        "redis": true
+    }
+
+Status: 200 when healthy.
+
+Status: 503 when a required dependency is unavailable.
+
+---
+
+## HTTP status codes
+
+| Code | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 409 | Conflict |
+| 422 | Unprocessable Entity |
+| 429 | Too Many Requests |
+| 500 | Internal Server Error |
+| 503 | Service Unavailable |

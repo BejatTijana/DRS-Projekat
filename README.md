@@ -1,93 +1,320 @@
-# DRS-Projekat
 
-Platforma za razmenu planinarskih staza i uspona.
+# TRAG. — Hiking Atlas
+
+A distributed web platform for discovering, sharing
+and exploring hiking trails.
+
+**Izvan koordinata. Unutar prirode.**
+
+## About the project
+
+TRAG is a hiking platform developed as part of the
+Distributed Computer Systems (DRS) course at the
+Faculty of Technical Sciences, University of Novi Sad,
+academic year 2026/2027.
+
+The platform allows hikers to discover trails,
+manage their profiles, rate trails, save favorites
+and share their experiences.
+
+Authors can publish and manage their own trails,
+while administrators manage users and author requests.
 
 ## Team
 
-- Tijana Bejat
-- Tijana Blagojevic
-- Teodora
-- Jovana
+| Member | Responsibilities |
+|---|---|
+| Tijana Bejat | Authentication, infrastructure, Docker, client integration and visual identity |
+| Tijana Blagojevic | User management, profiles, ratings and favorites |
+| Teodora | Administration, author requests, WebSocket notifications and email worker |
+| Jovana | Trail management, trail images and comments |
+
+## Features — KT1
+
+### Authentication
+
+- Email and password authentication.
+- Secure password hashing.
+- JWT access tokens.
+- Redis-based failed login tracking.
+- Temporary account lockout after three failed attempts.
+- Automatic lockout expiration after 15 minutes.
+- JWT revocation on logout.
+- Role-based access control.
+- Protected frontend and backend routes.
+
+### User management
+
+- User registration.
+- Input validation.
+- Profile editing.
+- Profile image upload.
+- Author role requests.
+- Administrator approval or rejection.
+- Rejection reasons.
+- Email notifications.
+- Real-time administrator notifications.
+- User account management and deletion.
+
+### Trail management
+
+- Trail creation, viewing, editing and deletion.
+- Mandatory image when creating a trail.
+- Author ownership verification.
+- Geographic coordinates.
+- Trail distance and elevation information.
+- Difficulty and estimated duration.
+- Recommended equipment and route description.
+- Trail tags and search.
+- Ratings from 1 to 5.
+- Favorite trails.
+- Basic trail comments.
+
+### User interface
+
+- Custom TRAG visual identity.
+- Editorial hiking atlas design.
+- Responsive layouts.
+- Custom mountain imagery.
+- Role-based navigation.
+- Login and registration pages.
+- Trail catalog and trail details.
+- Personal profile and favorites.
+- Administration dashboard.
 
 ## Technologies
 
-- React + Vite
-- Python 3.12 + Flask
+### Frontend
+
+- React
+- Vite
+- JavaScript
+- Axios
+- React Router
+- CSS
+
+### Backend
+
+- Python 3.12
+- Flask
+- Flask-SQLAlchemy
+- Flask-JWT-Extended
+- Flask-Sock
+- Flask-CORS
+- Pillow
+
+### Data and infrastructure
+
 - PostgreSQL 17
 - Redis 7
-- SQLAlchemy
-- JWT
-- REST API
-- WebSocket
+- Docker
 - Docker Compose
+- Mailpit
+- SMTP
+- pytest
+
+## Architecture
+
+The application uses a distributed architecture
+with four main components:
+
+1. Client — React frontend.
+2. Engine — Flask REST API and WebSocket server.
+3. Database — PostgreSQL relational database.
+4. Redis — temporary authentication data,
+   token revocation, notifications and email queue.
+
+Additional services:
+
+- Email Worker — separate process responsible
+  for sending email notifications.
+- Mailpit — local SMTP server and email testing interface.
+
+The Client communicates exclusively with the Engine.
+
+The Engine manages database access, authentication,
+authorization and application business logic.
+
+Redis Pub/Sub is used for real-time notifications.
+
+Email tasks are processed asynchronously by the
+Email Worker.
 
 ## Project structure
 
-- client/ - React frontend
-- engine/ - Flask backend
-- docs/ - Project documentation
-- docker-compose.yml - Service configuration
+    DRS-Projekat/
+    ├── client/
+    │   ├── src/
+    │   │   ├── assets/
+    │   │   ├── components/
+    │   │   ├── context/
+    │   │   ├── pages/
+    │   │   └── services/
+    │   └── Dockerfile
+    ├── engine/
+    │   ├── models/
+    │   ├── routes/
+    │   ├── services/
+    │   ├── tests/
+    │   ├── app.py
+    │   ├── config.py
+    │   ├── extensions.py
+    │   ├── email_worker.py
+    │   ├── requirements.txt
+    │   └── Dockerfile
+    ├── docs/
+    │   ├── API.md
+    │   ├── PLAN.md
+    │   └── PROMPTS.md
+    ├── .env.example
+    ├── .gitignore
+    ├── AGENTS.md
+    ├── docker-compose.yml
+    └── README.md
 
-## Setup
+## Prerequisites
+
+- Git
+- Docker Desktop
+- Docker Compose
+
+## Installation
 
 Clone the repository:
 
-```bash
-git clone https://github.com/BejatTijana/DRS-Projekat.git
-cd DRS-Projekat
-```
+    git clone https://github.com/BejatTijana/DRS-Projekat.git
+    cd DRS-Projekat
 
-Create a local .env file.
+Create a local environment configuration.
 
 macOS:
 
-```bash
-cp .env.example .env
-```
+    cp .env.example .env
 
 Windows PowerShell:
 
-```powershell
-Copy-Item .env.example .env
-```
+    Copy-Item .env.example .env
 
-Replace JWT_SECRET_KEY in .env with a locally
-generated secret. Never commit the .env file.
+Generate a local JWT secret.
 
-Start the application:
+macOS:
 
-```bash
-docker compose up --build -d
-```
+    python3 -c "import secrets; print(secrets.token_hex(32))"
 
-Check containers:
+Windows:
 
-```bash
-docker compose ps
-```
+    py -c "import secrets; print(secrets.token_hex(32))"
+
+Replace JWT_SECRET_KEY in the .env file with
+the generated value.
+
+Never commit the .env file or expose secret keys.
+
+Start Docker Desktop and run:
+
+    docker compose up --build -d
+
+Check the containers:
+
+    docker compose ps
 
 ## Application URLs
 
-- Client: http://localhost:5173
-- Engine: http://localhost:5000
-- Health check: http://localhost:5000/api/health
-- PostgreSQL: localhost:5433
+| Service | URL or address |
+|---|---|
+| Client | http://localhost:5173 |
+| Engine | http://localhost:5000 |
+| Health check | http://localhost:5000/api/health |
+| REST API | http://localhost:5000/api |
+| WebSocket | ws://localhost:5000/ws/admin |
+| PostgreSQL | localhost:5433 |
+| Mailpit | http://localhost:8025 |
+
+Redis and the SMTP service are accessible internally
+through the Docker network.
+
+## User roles
+
+| Role | Permissions |
+|---|---|
+| Hiker | Profile management, trail browsing, ratings, favorites, comments and author requests |
+| Author | Hiker permissions and management of own trails |
+| Administrator | User management and author request moderation |
+
+Newly registered users receive the hiker role.
+
+Author permissions are granted by an administrator.
+
+## Testing
+
+Run backend tests:
+
+    docker compose exec engine python -m pytest tests -v
+
+Build the frontend:
+
+    docker compose exec client npm run build
+
+Check service logs:
+
+    docker compose logs engine
+
+Check the email worker:
+
+    docker compose logs email-worker
+
+The health endpoint verifies the availability
+of PostgreSQL and Redis.
+
+## Security
+
+- Passwords are stored as hashes.
+- JWT secrets are configured through environment variables.
+- Failed login attempts are tracked using Redis.
+- Revoked JWT identifiers are stored until token expiration.
+- Protected routes require authentication.
+- Administrative operations require the administrator role.
+- Trail modification requires author ownership.
+- Uploaded images are validated by format and size.
+- User input is validated on the backend.
+- SQLAlchemy ORM is used for database operations.
+
+## Development workflow
+
+Each team member works on a separate feature branch:
+
+- feature/authentication
+- feature/user-management
+- feature/administration
+- feature/trail-management
+
+Changes are tested before creating pull requests.
+
+Pull requests are reviewed before merging into main.
 
 ## Stop the application
 
-```bash
-docker compose down
-```
+    docker compose down
 
-## Development
+Database and Redis volumes are preserved when
+the application is stopped normally.
 
-Each team member works on a separate feature branch.
-Changes must be tested before merging into main.
+## Documentation
 
-## KT1
+- docs/API.md — REST API and WebSocket documentation.
+- docs/PLAN.md — development plan.
+- docs/PROMPTS.md — AI assistance and verification log.
+- AGENTS.md — project development guidelines.
 
-- Authentication
-- User management
-- Trail management
+## Current scope
 
-Internal deadline: 18.12.2026.
+KT1 covers authentication, user management
+and trail management.
+
+Email notifications are currently tested locally
+using Mailpit.
+
+Additional project requirements will be implemented
+during subsequent milestones.
+
+Internal KT1 deadline: 18 December 2026.

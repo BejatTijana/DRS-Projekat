@@ -1,14 +1,16 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import AuthLayout from "../components/AuthLayout";
 
 export default function LoginPage() {
     const { login } = useAuth();
-
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -48,65 +50,115 @@ export default function LoginPage() {
     }
 
     return (
-        <section className="form-card">
-            <h1>Prijava</h1>
+        <AuthLayout mode="login">
 
-            <p>
-                Dobro došli na platformu
-                za planinarske staze.
-            </p>
+            <div className="auth-form-content">
 
-            {error && (
-                <p className="error-message">
-                    {error}
-                </p>
-            )}
+                <div className="auth-heading">
+                    <span className="auth-kicker">
+                        NASTAVI SVOJE PUTOVANJE
+                    </span>
 
-            <form onSubmit={handleSubmit}>
-                <label>
-                    Email
+                    <h1>
+                        Dobro došli
+                        <em>nazad.</em>
+                    </h1>
 
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={event =>
-                            setEmail(event.target.value)
-                        }
-                        autoComplete="email"
-                        required
-                    />
-                </label>
+                    <p>
+                        Tvoj sljedeći pravac čeka da ga otkriješ.
+                    </p>
+                </div>
 
-                <label>
-                    Lozinka
+                {error && (
+                    <p
+                        className="error-message auth-error"
+                        role="alert"
+                    >
+                        {error}
+                    </p>
+                )}
 
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={event =>
-                            setPassword(event.target.value)
-                        }
-                        autoComplete="current-password"
-                        required
-                    />
-                </label>
-
-                <button
-                    type="submit"
-                    disabled={loading}
+                <form
+                    className="auth-fields"
+                    onSubmit={handleSubmit}
                 >
-                    {loading
-                        ? "Prijavljivanje..."
-                        : "Prijavi se"}
-                </button>
-            </form>
+                    <label>
+                        Email adresa
 
-            <p>
-                Nemate nalog?{" "}
-                <Link to="/register">
-                    Registrujte se
-                </Link>
-            </p>
-        </section>
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={event =>
+                                setEmail(event.target.value)
+                            }
+                            placeholder="ime@email.com"
+                            autoComplete="email"
+                            required
+                        />
+                    </label>
+
+                    <label>
+                        Lozinka
+
+                        <div className="auth-password">
+                            <input
+                                type={
+                                    showPassword
+                                        ? "text"
+                                        : "password"
+                                }
+                                value={password}
+                                onChange={event =>
+                                    setPassword(event.target.value)
+                                }
+                                placeholder="Unesite lozinku"
+                                autoComplete="current-password"
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                className="password-toggle"
+                                aria-pressed={showPassword}
+                                onClick={() =>
+                                    setShowPassword(previous =>
+                                        !previous
+                                    )
+                                }
+                            >
+                                {showPassword
+                                    ? "Sakrij"
+                                    : "Prikaži"}
+                            </button>
+                        </div>
+                    </label>
+
+                    <button
+                        className="auth-submit"
+                        type="submit"
+                        disabled={loading}
+                    >
+                        <span>
+                            {loading
+                                ? "Prijavljivanje..."
+                                : "Prijavi se"}
+                        </span>
+
+                        <span>↗</span>
+                    </button>
+
+                </form>
+
+                <div className="auth-switch">
+                    <p>Još nemaš svoj nalog?</p>
+
+                    <Link to="/register">
+                        Postani dio zajednice ↗
+                    </Link>
+                </div>
+
+            </div>
+
+        </AuthLayout>
     );
 }

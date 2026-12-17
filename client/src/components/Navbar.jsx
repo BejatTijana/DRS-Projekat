@@ -1,6 +1,13 @@
+
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+    Link,
+    NavLink,
+    useNavigate
+} from "react-router-dom";
+
 import { useAuth } from "../context/AuthContext";
+
 
 const roleNames = {
     hiker: "Planinar",
@@ -8,7 +15,9 @@ const roleNames = {
     admin: "Administrator"
 };
 
+
 export default function Navbar() {
+
     const {
         user,
         isAuthenticated,
@@ -28,6 +37,7 @@ export default function Navbar() {
             navigate("/login", {
                 replace: true
             });
+
         } catch {
             setError("Odjava nije uspjela.");
         }
@@ -35,67 +45,116 @@ export default function Navbar() {
 
     return (
         <nav className="navbar">
+
             <Link to="/" className="navbar-brand">
-                Planinarske staze
+
+                <span className="brand-symbol">
+                    <svg
+                        width="29"
+                        height="29"
+                        viewBox="0 0 40 40"
+                        fill="none"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M3 29 L15 10 L22 21 L28 14 L37 29 Z"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                        />
+
+                        <path
+                            d="M11 17 L15 10 L19 17"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                        />
+
+                        <path
+                            d="M4 33 H36"
+                            stroke="currentColor"
+                            strokeWidth="1"
+                        />
+                    </svg>
+                </span>
+
+                <span>
+                    <span className="brand-name">
+                        TRAG.
+                    </span>
+
+                    <span className="brand-subtitle">
+                        PLANINARSKI ATLAS
+                    </span>
+                </span>
+
             </Link>
 
             {!loading && (
                 <div className="navbar-links">
+
                     {isAuthenticated ? (
                         <>
-                            <Link to="/">
+                            <NavLink to="/" end>
                                 Početna
-                            </Link>
+                            </NavLink>
 
-                            <Link to="/trails">
-                                Staze
-                            </Link>
+                            <NavLink to="/trails" end>
+                                Istraži staze
+                            </NavLink>
 
                             {user.role === "author" && (
-                                <Link to="/trails/new">
-                                    Nova staza
-                                </Link>
+                                <NavLink to="/trails/new">
+                                    + Nova staza
+                                </NavLink>
                             )}
 
-                            {["hiker", "author"].includes(user.role) && (
-                                <Link to="/favorites">
+                            {["hiker", "author"].includes(
+                                user.role
+                            ) && (
+                                <NavLink to="/favorites">
                                     Omiljene staze
-                                </Link>
+                                </NavLink>
                             )}
 
                             {user.role === "admin" ? (
-                                <Link to="/admin">
+                                <NavLink to="/admin">
                                     Administracija
-                                </Link>
+                                </NavLink>
                             ) : (
-                                <Link to="/profile">
+                                <NavLink to="/profile">
                                     Moj profil
-                                </Link>
+                                </NavLink>
                             )}
 
-                            <span>
-                                {user.first_name} {user.last_name}
-                            </span>
+                            <div className="nav-user">
+                                <strong>
+                                    {user.first_name}{" "}
+                                    {user.last_name}
+                                </strong>
 
-                            <span className="role-label">
-                                {roleNames[user.role]}
-                            </span>
+                                <span className="role-label">
+                                    {roleNames[user.role]}
+                                </span>
+                            </div>
 
-                            <button onClick={handleLogout}>
+                            <button
+                                onClick={handleLogout}
+                            >
                                 Odjavi se
                             </button>
                         </>
                     ) : (
                         <>
-                            <Link to="/login">
+                            <NavLink to="/login">
                                 Prijava
-                            </Link>
+                            </NavLink>
 
-                            <Link to="/register">
+                            <NavLink to="/register">
                                 Registracija
-                            </Link>
+                            </NavLink>
                         </>
                     )}
+
                 </div>
             )}
 
@@ -104,6 +163,7 @@ export default function Navbar() {
                     {error}
                 </p>
             )}
+
         </nav>
     );
 }

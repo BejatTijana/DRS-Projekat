@@ -21,6 +21,7 @@ import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 import "./App.css";
+import "./AtlasTheme.css";
 
 export default function App() {
     return (

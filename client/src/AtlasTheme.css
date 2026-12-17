@@ -1,0 +1,550 @@
+
+/* TRAG — ZAJEDNICKI VIZUELNI IDENTITET */
+
+:root {
+    --atlas-forest: #192e29;
+    --atlas-paper: #f3efe5;
+    --atlas-white: #fdfbf5;
+    --atlas-sage: #dce1d3;
+    --atlas-olive: #687c60;
+    --atlas-rust: #a85836;
+    --atlas-line: #b9bfb0;
+}
+
+/* NASLOVI STRANICA */
+
+.page-container > h1,
+.trails-heading h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 5vw, 72px);
+    font-weight: 400;
+    letter-spacing: -2px;
+    line-height: 1.1;
+}
+
+.page-container > h1 {
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--atlas-line);
+}
+
+.page-container .panel {
+    background: var(--atlas-white);
+    border: 1px solid var(--atlas-line);
+    border-radius: 0;
+    padding: 30px;
+    box-shadow: none;
+}
+
+.page-container .primary-button {
+    border-radius: 0;
+    background: var(--atlas-forest);
+    color: var(--atlas-paper);
+}
+
+.page-container .primary-button:hover {
+    background: var(--atlas-rust);
+}
+
+/* 01 — KATALOG STAZA */
+
+.trails-heading {
+    padding: 15px 0 25px;
+    border-bottom: 1px solid var(--atlas-line);
+}
+
+.trails-heading h1 {
+    margin: 10px 0;
+}
+
+.trails-heading h1::before {
+    content: "01 / ATLAS TERENA";
+    display: block;
+    margin-bottom: 18px;
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--atlas-rust);
+}
+
+.page-container .trail-search {
+    padding: 18px 20px;
+    background: var(--atlas-white);
+    border: 1px solid var(--atlas-line);
+    border-radius: 0;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.page-container .trails-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    counter-reset: trail-index;
+}
+
+.page-container .trail-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--atlas-line);
+    border-radius: 0;
+    background: var(--atlas-white);
+    counter-increment: trail-index;
+    overflow: hidden;
+}
+
+.trail-card::before {
+    content: "TRAG / " counter(trail-index, decimal-leading-zero);
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 2;
+    padding: 9px 12px;
+    background: var(--atlas-paper);
+    color: var(--atlas-forest);
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.page-container .trail-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 6px 6px 0 var(--atlas-sage);
+}
+
+.page-container .trail-image,
+.page-container .trail-placeholder,
+.page-container .trail-image-placeholder {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.page-container .trail-image {
+    filter: saturate(0.8);
+}
+
+.page-container .trail-placeholder,
+.page-container .trail-image-placeholder {
+    background-color: var(--atlas-sage);
+    background-image: repeating-radial-gradient(
+        ellipse at 65% 40%,
+        transparent 0,
+        transparent 15px,
+        #aebba6 16px,
+        transparent 17px
+    );
+    color: var(--atlas-forest);
+}
+
+.page-container .trail-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 25px;
+}
+
+.trail-card-content .trail-mountain {
+    color: var(--atlas-rust);
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.page-container .trail-card-content h2,
+.page-container .trail-card-content h3 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.page-container .trail-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 0;
+    margin: 15px 0;
+    border-top: 1px solid var(--atlas-line);
+    border-bottom: 1px solid var(--atlas-line);
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.trail-card-content .primary-button {
+    margin-top: auto;
+    text-align: center;
+}
+
+/* 02 — TERENSKI IZVJESTAJ */
+
+.page-container .trail-detail-image {
+    display: block;
+    width: 100%;
+    height: clamp(260px, 38vw, 480px);
+    max-height: none;
+    object-fit: cover;
+    border-radius: 0;
+    margin: 25px 0;
+    filter: saturate(0.85);
+}
+
+.page-container .panel:has(.trail-detail-grid) {
+    margin-top: 25px;
+}
+
+.panel:has(.trail-detail-grid) > h1 {
+    font-size: clamp(36px, 5vw, 65px);
+    font-weight: 400;
+    margin: 15px 0;
+}
+
+.panel:has(.trail-detail-grid) > h1::before {
+    content: "02 / TERENSKI IZVJESTAJ";
+    display: block;
+    margin-bottom: 20px;
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--atlas-rust);
+}
+
+.page-container .trail-detail-grid {
+    grid-template-columns:
+        repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1px;
+    background: var(--atlas-line);
+    border: 1px solid var(--atlas-line);
+}
+
+.page-container .trail-detail-item {
+    padding: 22px;
+    border-radius: 0;
+    background: var(--atlas-paper);
+}
+
+.trail-detail-item span {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.trail-detail-item strong {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.trail-detail-item:nth-child(3),
+.trail-detail-item:nth-child(4),
+.trail-detail-item:nth-child(5) {
+    background: var(--atlas-forest);
+    color: var(--atlas-paper);
+}
+
+.trail-detail-item:nth-child(3) span,
+.trail-detail-item:nth-child(4) span,
+.trail-detail-item:nth-child(5) span {
+    color: #d9ac73;
+}
+
+.page-container .trail-tags span {
+    border: 1px solid #aebba6;
+    border-radius: 0;
+    background: var(--atlas-sage);
+    color: var(--atlas-forest);
+    font-size: 12px;
+    padding: 10px 14px;
+}
+
+.trail-tags span::before {
+    content: "✓ ";
+}
+
+.preserved-text {
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.page-container .danger-button,
+.page-container .admin-danger-button {
+    border-radius: 0;
+    background: #943d32;
+}
+
+.page-container .comment-card {
+    padding: 24px;
+    border-radius: 0;
+    background: var(--atlas-paper);
+    border-left: 3px solid var(--atlas-olive);
+}
+
+.page-container .comment-form input,
+.page-container .comment-form textarea {
+    border: 1px solid var(--atlas-line);
+    border-radius: 0;
+    background: var(--atlas-paper);
+}
+
+/* 03 — PLANINARSKA LEGITIMACIJA */
+
+.page-container .profile-layout {
+    grid-template-columns:
+        minmax(250px, 1fr) minmax(0, 1.8fr);
+    gap: 30px;
+}
+
+.page-container .profile-summary {
+    position: relative;
+    background: var(--atlas-forest);
+    color: var(--atlas-paper);
+    padding: 35px 25px;
+    border: 1px solid var(--atlas-forest);
+}
+
+.profile-summary::before {
+    content: "TRAG / PLANINARSKA LEGITIMACIJA";
+    display: block;
+    padding-bottom: 18px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #65776a;
+    color: #d9ac73;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.profile-summary .profile-avatar,
+.profile-summary .profile-avatar-placeholder {
+    width: 150px;
+    height: 180px;
+    border-radius: 0;
+    border: 5px solid var(--atlas-paper);
+}
+
+.profile-summary .profile-avatar-placeholder {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 60px;
+    background: var(--atlas-sage);
+    color: var(--atlas-forest);
+}
+
+.profile-summary h2 {
+    font-size: 32px;
+    margin-top: 25px;
+}
+
+.profile-summary > p {
+    color: #d2dbcf;
+    font-size: 13px;
+}
+
+.profile-summary input[type="file"] {
+    font-size: 12px;
+    color: var(--atlas-paper);
+}
+
+.profile-summary input::file-selector-button {
+    padding: 9px;
+    background: var(--atlas-paper);
+    border: 0;
+    color: var(--atlas-forest);
+    cursor: pointer;
+}
+
+.page-container .profile-summary .primary-button {
+    background: #d9ac73;
+    color: var(--atlas-forest);
+}
+
+.page-container .profile-summary .primary-button:hover {
+    background: #efc99b;
+}
+
+.profile-summary .author-request {
+    margin-top: 30px;
+    border-top: 1px solid #65776a;
+}
+
+.author-request h3 {
+    font-size: 27px;
+}
+
+.author-request p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.page-container .profile-form {
+    background: var(--atlas-white);
+    border: 1px solid var(--atlas-line);
+    border-top: 3px solid var(--atlas-forest);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.profile-form h2 {
+    font-size: 34px;
+    margin-top: 0;
+}
+
+.profile-form h2::before {
+    content: "03 / LICNI PODACI";
+    display: block;
+    margin-bottom: 15px;
+    color: var(--atlas-rust);
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.profile-form form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.profile-form form > button {
+    grid-column: 1 / -1;
+}
+
+/* 04 — OBJAVLJIVANJE STAZE */
+
+.page-container .trail-form {
+    background: var(--atlas-white);
+    border: 1px solid var(--atlas-line);
+    border-top: 4px solid var(--atlas-forest);
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.trail-form h1::before {
+    content: "04 / NOVI TERENSKI ZAPIS";
+    display: block;
+    margin-bottom: 15px;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--atlas-rust);
+}
+
+.trail-form fieldset {
+    padding: 20px 0;
+    min-width: 0;
+    border-bottom: 1px solid var(--atlas-line);
+}
+
+.trail-form legend {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 400;
+    color: var(--atlas-forest);
+}
+
+.trail-form .trail-checkboxes {
+    padding: 20px;
+    background: var(--atlas-sage);
+}
+
+.trail-form .existing-trail-image img {
+    border-radius: 0;
+}
+
+/* 05 — KONTROLNI CENTAR */
+
+.page-container .admin-statistics {
+    gap: 15px;
+}
+
+.page-container .admin-statistics > * {
+    background: var(--atlas-forest);
+    color: var(--atlas-paper);
+    border: 1px solid var(--atlas-forest);
+    border-radius: 0;
+}
+
+.admin-statistics strong {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 44px;
+    font-weight: 400;
+    color: #d9ac73;
+}
+
+.page-container .admin-notification {
+    background: var(--atlas-sage);
+    border: 1px solid var(--atlas-line);
+    border-left: 4px solid var(--atlas-olive);
+    border-radius: 0;
+}
+
+.admin-notification button {
+    border-radius: 0;
+}
+
+.page-container .admin-request {
+    background: var(--atlas-paper);
+    border: 1px solid var(--atlas-line);
+    border-left: 3px solid var(--atlas-rust);
+    border-radius: 0;
+    padding: 25px;
+}
+
+.admin-request textarea {
+    background: var(--atlas-white);
+    border: 1px solid var(--atlas-line);
+    border-radius: 0;
+}
+
+.admin-table th {
+    background: var(--atlas-forest);
+    color: var(--atlas-paper);
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.admin-table td {
+    border-bottom: 1px solid var(--atlas-line);
+    font-size: 13px;
+}
+
+.admin-table tbody tr:nth-child(even) {
+    background: var(--atlas-paper);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+    .page-container .trails-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 750px) {
+    .page-container .profile-layout,
+    .page-container .trails-grid,
+    .profile-form form {
+        grid-template-columns: 1fr;
+    }
+
+    .page-container .panel {
+        padding: 20px;
+    }
+
+    .page-container .trail-card-content {
+        padding: 20px;
+    }
+
+    .page-container .trail-image {
+        height: 230px;
+    }
+}

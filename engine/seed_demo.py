@@ -1,31 +1,101 @@
 import argparse
+from pathlib import Path
 
 from app import app
 from extensions import db
 
 from demo.demo_users import seed_users
 from demo.demo_admin import seed_admin_requests
+from demo.demo_profiles import seed_profiles
+from demo.demo_trails import seed_trails
+from demo.demo_interactions import seed_interactions
+from demo.demo_comments import seed_comments
+
+
+def cleanup_images(created_images):
+    uploads = Path(app.root_path) / "uploads"
+
+    for image_path in created_images:
+        destination = uploads / image_path
+
+        try:
+            destination.unlink(missing_ok=True)
+        except OSError as error:
+            print(f"[WARNING] Image cleanup failed: {error}")
 
 
 def seed_demo():
     with app.app_context():
-        try:
-            print("\n=== TRAG DEMO DATA ===\n")
 
+        created_images = []
+
+        try:
+            print("\n=== TRAG DEMO DATA ===")
+
+            print("\n--- Users ---")
             users = seed_users()
+            
+            existing_profiles = {
+                user.profile_image
+                for user in users.values()
+                if user.profile_image
+            }
+
+            print("\n--- Trails ---")
+            trails = seed_trails(
+                users,
+                created_images,
+            )
+
+            print("\n--- Administration ---")
             seed_admin_requests(users)
+
+            print("\n--- Interactions ---")
+            interactions = seed_interactions(
+                users,
+                trails,
+            )
+
+            print("\n--- Comments ---")
+            comments = seed_comments(
+                users,
+                trails,
+            )
+
+            print("\n--- Profile images ---")
+
+            try:
+                profiles = seed_profiles(users)
+            finally:
+                for user in users.values():
+                    path = f"profiles/demo-avatar-{user.id}.png"
+
+                    if (
+                        user.profile_image == path
+                        and path not in existing_profiles
+                    ):
+                        created_images.append(path)
 
             db.session.commit()
 
-            print("\nDemo data created successfully.")
-
         except Exception:
             db.session.rollback()
+            cleanup_images(created_images)
             raise
+
+        print("\n=== DEMO DATA READY ===")
+        print(f"Demo users: {len(users)}")
+        print(f"Demo trails: {len(trails)}")
+        print(f"New profile images: {profiles}")
+        print(f"New ratings: {interactions['ratings']}")
+        print(f"New favorites: {interactions['favorites']}")
+        print(f"New comments: {comments}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Populate TRAG demo data."
+    )
 
     parser.add_argument(
         "--local-demo",
@@ -37,8 +107,7 @@ if __name__ == "__main__":
 
     if not args.local_demo:
         parser.error(
-            "Use --local-demo only with a local "
-            "development database."
+            "Use --local-demo for local development."
         )
 
     seed_demo()

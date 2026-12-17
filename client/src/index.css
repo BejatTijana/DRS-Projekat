@@ -1,9 +1,23 @@
+
 :root {
-    font-family: Arial, Helvetica, sans-serif;
-    color: #24372b;
-    background: #f4f6f2;
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+
+    --forest: #192e29;
+    --forest-light: #30483e;
+    --paper: #f3efe5;
+    --paper-light: #fdfbf5;
+    --copper: #d9ac73;
+    --ink: #23362d;
+    --muted: #68766b;
+    --line: #d9d8ca;
+    --danger: #a43d32;
+
+    color: var(--ink);
+    background: var(--paper);
+
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -14,6 +28,28 @@ body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+
+    background-image:
+        radial-gradient(
+            rgba(25, 46, 41, 0.065) 0.7px,
+            transparent 0.7px
+        );
+
+    background-size: 7px 7px;
+}
+
+h1,
+h2,
+h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+}
+
+h1,
+h2,
+h3,
+p {
+    overflow-wrap: break-word;
 }
 
 button,
@@ -28,9 +64,32 @@ button {
 }
 
 a {
-    color: #315b42;
+    color: var(--forest);
+    text-underline-offset: 4px;
 }
 
 img {
     max-width: 100%;
+}
+
+::selection {
+    background: var(--copper);
+    color: var(--forest);
+}
+
+:focus-visible {
+    outline: 3px solid #b17b43;
+    outline-offset: 4px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }

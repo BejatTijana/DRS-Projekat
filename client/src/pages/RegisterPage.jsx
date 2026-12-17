@@ -1,6 +1,8 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
+import AuthLayout from "../components/AuthLayout";
 
 const initialForm = {
     first_name: "",
@@ -14,12 +16,27 @@ const initialForm = {
     street_number: ""
 };
 
+const fields = [
+    ["first_name", "Ime", "text", 100],
+    ["last_name", "Prezime", "text", 100],
+    ["email", "Email adresa", "email", 255],
+    ["birth_date", "Datum rođenja", "date"],
+    ["country", "Država", "text", 100],
+    ["street", "Ulica", "text", 150],
+    ["street_number", "Broj", "text", 20]
+];
+
 export default function RegisterPage() {
     const [form, setForm] = useState(initialForm);
+
     const [confirmPassword, setConfirmPassword] =
         useState("");
+
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const [showPassword, setShowPassword] =
+        useState(false);
 
     const navigate = useNavigate();
 
@@ -36,9 +53,12 @@ export default function RegisterPage() {
         event.preventDefault();
         setError("");
 
-        if (form.password.length < 8) {
+        if (
+            form.password.length < 8 ||
+            form.password.length > 128
+        ) {
             setError(
-                "Lozinka mora imati najmanje 8 karaktera."
+                "Lozinka mora imati između 8 i 128 karaktera."
             );
             return;
         }
@@ -56,6 +76,7 @@ export default function RegisterPage() {
             navigate("/login", {
                 replace: true
             });
+
         } catch (error) {
             setError(
                 error.response?.data?.message ||
@@ -66,114 +87,200 @@ export default function RegisterPage() {
         }
     }
 
-    const fields = [
-        ["first_name", "Ime", "text", 100],
-        ["last_name", "Prezime", "text", 100],
-        ["email", "Email", "email", 255],
-        ["password", "Lozinka", "password", 128],
-        ["birth_date", "Datum rođenja", "date"],
-        ["country", "Država", "text", 100],
-        ["street", "Ulica", "text", 150],
-        ["street_number", "Broj", "text", 20]
-    ];
-
     return (
-        <section className="form-card">
-            <h1>Registracija</h1>
+        <AuthLayout mode="register">
 
-            <p>Kreirajte svoj planinarski nalog.</p>
+            <div className="auth-form-content">
 
-            {error && (
-                <p className="error-message">
-                    {error}
-                </p>
-            )}
+                <div className="auth-heading">
 
-            <form onSubmit={handleSubmit}>
-                {fields.map(
-                    ([name, label, type, maxLength]) => (
-                        <label key={name}>
-                            {label}
+                    <span className="auth-kicker">
+                        POČETAK NOVOG PUTOVANJA
+                    </span>
+
+                    <h1>
+                        Tvoj prvi
+                        <em>trag.</em>
+                    </h1>
+
+                    <p>
+                        Kreiraj nalog i postani dio zajednice
+                        koja bira prirodu.
+                    </p>
+
+                </div>
+
+                {error && (
+                    <p
+                        className="error-message auth-error"
+                        role="alert"
+                    >
+                        {error}
+                    </p>
+                )}
+
+                <form
+                    className="auth-fields"
+                    onSubmit={handleSubmit}
+                >
+
+                    <div className="auth-section-title">
+                        <span>01</span>
+                        Lični podaci
+                    </div>
+
+                    <div className="auth-form-grid">
+
+                        {fields.map(
+                            ([name, label, type, maxLength]) => (
+                                <label
+                                    key={name}
+                                    className={
+                                        name === "email"
+                                            ? "auth-full-width"
+                                            : ""
+                                    }
+                                >
+                                    {label}
+
+                                    <input
+                                        name={name}
+                                        type={type}
+                                        value={form[name]}
+                                        onChange={handleChange}
+                                        maxLength={maxLength}
+                                        max={
+                                            type === "date"
+                                                ? new Date()
+                                                    .toISOString()
+                                                    .split("T")[0]
+                                                : undefined
+                                        }
+                                        required
+                                    />
+                                </label>
+                            )
+                        )}
+
+                        <label>
+                            Pol
+
+                            <select
+                                name="gender"
+                                value={form.gender}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="">
+                                    Izaberite pol
+                                </option>
+
+                                <option value="female">
+                                    Ženski
+                                </option>
+
+                                <option value="male">
+                                    Muški
+                                </option>
+
+                                <option value="other">
+                                    Ostalo
+                                </option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                    <div className="auth-section-title">
+                        <span>02</span>
+                        Sigurnost naloga
+                    </div>
+
+                    <div className="auth-form-grid">
+
+                        <label>
+                            Lozinka
 
                             <input
-                                name={name}
-                                type={type}
-                                value={form[name]}
+                                name="password"
+                                type={
+                                    showPassword
+                                        ? "text"
+                                        : "password"
+                                }
+                                value={form.password}
                                 onChange={handleChange}
-                                maxLength={maxLength}
-                                minLength={
-                                    name === "password"
-                                        ? 8
-                                        : undefined
-                                }
-                                max={
-                                    type === "date"
-                                        ? new Date()
-                                            .toISOString()
-                                            .split("T")[0]
-                                        : undefined
-                                }
+                                minLength={8}
+                                maxLength={128}
+                                autoComplete="new-password"
+                                placeholder="Min. 8 karaktera"
                                 required
                             />
                         </label>
-                    )
-                )}
 
-                <label>
-                    Pol
+                        <label>
+                            Potvrdi lozinku
 
-                    <select
-                        name="gender"
-                        value={form.gender}
-                        onChange={handleChange}
-                        required
+                            <input
+                                type={
+                                    showPassword
+                                        ? "text"
+                                        : "password"
+                                }
+                                value={confirmPassword}
+                                onChange={event =>
+                                    setConfirmPassword(
+                                        event.target.value
+                                    )
+                                }
+                                maxLength={128}
+                                autoComplete="new-password"
+                                required
+                            />
+                        </label>
+
+                    </div>
+
+                    <label className="auth-checkbox">
+                        <input
+                            type="checkbox"
+                            checked={showPassword}
+                            onChange={event =>
+                                setShowPassword(
+                                    event.target.checked
+                                )
+                            }
+                        />
+
+                        Prikaži lozinke
+                    </label>
+
+                    <button
+                        className="auth-submit"
+                        type="submit"
+                        disabled={loading}
                     >
-                        <option value="">
-                            Izaberite pol
-                        </option>
-                        <option value="female">
-                            Ženski
-                        </option>
-                        <option value="male">
-                            Muški
-                        </option>
-                        <option value="other">
-                            Ostalo
-                        </option>
-                    </select>
-                </label>
+                        <span>
+                            {loading
+                                ? "Registracija..."
+                                : "Kreiraj nalog"}
+                        </span>
 
-                <label>
-                    Potvrdite lozinku
+                        <span>↗</span>
+                    </button>
 
-                    <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={event =>
-                            setConfirmPassword(
-                                event.target.value
-                            )
-                        }
-                        required
-                    />
-                </label>
+                </form>
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                >
-                    {loading
-                        ? "Registracija..."
-                        : "Registruj se"}
-                </button>
-            </form>
+                <div className="auth-switch">
+                    <p>Već imaš svoj nalog?</p>
 
-            <p>
-                Već imate nalog?{" "}
-                <Link to="/login">
-                    Prijavite se
-                </Link>
-            </p>
-        </section>
+                    <Link to="/login">
+                        Prijavi se ↗
+                    </Link>
+                </div>
+
+            </div>
+
+        </AuthLayout>
     );
 }

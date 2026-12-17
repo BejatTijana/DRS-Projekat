@@ -1,0 +1,466 @@
+
+/* TRAG — PRISTUP PLANINARSKOM ATLASU */
+
+.auth-atlas {
+    --auth-forest: #192e29;
+    --auth-paper: #f3efe5;
+    --auth-olive: #687c60;
+    --auth-rust: #a85836;
+    --auth-gold: #d9ac73;
+    --auth-line: #b9bfb0;
+
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 1fr);
+
+    max-width: 1500px;
+    min-height: 720px;
+    margin: 35px auto;
+    padding: 0 5%;
+}
+
+/* FOTOGRAFIJA */
+
+.auth-landscape {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 35px;
+    min-height: 100%;
+
+    background-color: var(--auth-forest);
+    background-size: cover;
+    background-position: center;
+
+    color: var(--auth-paper);
+}
+
+.auth-landscape::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background: linear-gradient(
+        180deg,
+        rgba(15, 30, 25, 0.65),
+        rgba(15, 30, 25, 0.1) 30%,
+        rgba(15, 30, 25, 0.3) 50%,
+        rgba(15, 30, 25, 0.9)
+    );
+}
+
+.auth-landscape::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(243, 239, 229, 0.45);
+    pointer-events: none;
+}
+
+.auth-landscape-top,
+.auth-landscape-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.auth-landscape-content {
+    margin-top: auto;
+    padding: 100px 0 45px;
+}
+
+.auth-coordinate {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--auth-gold);
+}
+
+.auth-landscape-content h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(35px, 4.5vw, 68px);
+    font-weight: 400;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin: 25px 0;
+    color: var(--auth-paper);
+}
+
+.auth-landscape-content h2 em {
+    display: block;
+    color: var(--auth-gold);
+    font-weight: 400;
+}
+
+.auth-landscape-content p {
+    max-width: 350px;
+    color: #e1e5da;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.auth-landscape-bottom {
+    border-top: 1px solid rgba(243, 239, 229, 0.4);
+    padding-top: 20px;
+}
+
+.auth-landscape-bottom span:last-child {
+    font-size: 25px;
+}
+
+/* DESNA STRANA */
+
+.auth-form-side {
+    display: flex;
+    flex-direction: column;
+
+    padding: 30px clamp(25px, 5vw, 75px);
+
+    background: #fdfbf5;
+    border: 1px solid var(--auth-line);
+    min-width: 0;
+}
+
+.auth-edition {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--auth-line);
+
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--auth-rust);
+}
+
+.auth-edition span:last-child {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    color: var(--auth-forest);
+}
+
+.auth-form-content {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+    padding: 40px 0;
+}
+
+.auth-kicker {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--auth-rust);
+}
+
+.auth-heading h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(45px, 5vw, 78px);
+    font-weight: 400;
+    letter-spacing: -3px;
+    line-height: 1.02;
+
+    margin: 20px 0;
+    color: var(--auth-forest);
+}
+
+.auth-heading h1 em {
+    display: block;
+    color: var(--auth-olive);
+    font-weight: 400;
+}
+
+.auth-heading p {
+    color: #657164;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+/* POLJA FORME */
+
+.auth-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.auth-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--auth-forest);
+}
+
+.auth-fields input:not([type="checkbox"]),
+.auth-fields select {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+
+    padding: 14px;
+    border: 1px solid var(--auth-line);
+    border-radius: 0;
+    background: var(--auth-paper);
+    color: var(--auth-forest);
+
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: normal;
+    outline: none;
+}
+
+.auth-fields input:focus,
+.auth-fields select:focus {
+    border-color: var(--auth-forest);
+    box-shadow: 0 0 0 2px #dce1d3;
+}
+
+.auth-password {
+    position: relative;
+}
+
+.auth-password input {
+    padding-right: 80px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+
+    padding: 6px;
+    background: transparent;
+    border: 0;
+
+    font-size: 11px;
+    color: var(--auth-rust);
+    cursor: pointer;
+}
+
+/* DUGME */
+
+.auth-submit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    width: 100%;
+    padding: 17px 22px;
+    margin-top: 5px;
+
+    border: 0;
+    border-radius: 0;
+    background: var(--auth-forest);
+    color: var(--auth-paper);
+
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.25s ease;
+}
+
+.auth-submit span:last-child {
+    font-size: 24px;
+}
+
+.auth-submit:hover:not(:disabled) {
+    background: var(--auth-rust);
+}
+
+.auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* PRELAZ IZMEDJU STRANICA */
+
+.auth-switch {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--auth-line);
+}
+
+.auth-switch p {
+    color: #657164;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.auth-switch a {
+    color: var(--auth-rust);
+    font-size: 14px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--auth-rust);
+    padding-bottom: 4px;
+}
+
+.auth-switch a:hover {
+    color: var(--auth-forest);
+}
+
+.auth-error {
+    padding: 15px;
+    background: #f4e4de;
+    border-left: 3px solid #943d32;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* REGISTRACIJA */
+
+.auth-register {
+    grid-template-columns:
+        minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.auth-register .auth-form-content {
+    max-width: 650px;
+}
+
+.auth-register .auth-heading h1 {
+    font-size: clamp(45px, 5vw, 70px);
+}
+
+.auth-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.auth-full-width {
+    grid-column: 1 / -1;
+}
+
+.auth-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--auth-line);
+
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: var(--auth-forest);
+}
+
+.auth-section-title span {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--auth-rust);
+}
+
+.auth-fields .auth-checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.auth-checkbox input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--auth-forest);
+}
+
+/* FOOTER */
+
+.auth-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--auth-line);
+
+    font-family: monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #657164;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .auth-atlas,
+    .auth-register {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+    }
+
+    .auth-landscape {
+        min-height: 350px;
+    }
+
+    .auth-landscape-content {
+        padding: 50px 0 20px;
+    }
+
+    .auth-form-side {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 500px) {
+
+    .auth-atlas {
+        margin: 15px auto;
+        padding: 0 12px;
+    }
+
+    .auth-landscape {
+        padding: 28px;
+        min-height: 320px;
+    }
+
+    .auth-landscape-top,
+    .auth-landscape-bottom {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .auth-form-side {
+        padding: 22px;
+    }
+
+    .auth-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-heading h1 {
+        font-size: 48px;
+    }
+
+    .auth-footer {
+        font-size: 8px;
+    }
+}

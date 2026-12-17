@@ -318,3 +318,70 @@ Additional project requirements will be implemented
 during subsequent milestones.
 
 Internal KT1 deadline: 18 December 2026.
+
+## Demo Data
+
+The project includes a reproducible demo dataset for local development and KT1 presentation.
+
+After configuring the `.env` file and starting the Docker services, run:
+
+```bash
+docker compose exec engine python seed_demo.py --local-demo
+```
+
+The script creates:
+
+- 5 demo user accounts
+- 6 hiking trails with images
+- 5 generated profile avatars
+- 12 trail ratings
+- 6 favorite trail records
+- 6 trail comments
+- 1 pending author role request
+
+Repeated execution prevents duplicate demo records.
+
+### Demo Accounts
+
+All demo accounts use the password `Demo123!`.
+
+| Email | Role |
+|---|---|
+| demo-admin@example.com | Administrator |
+| demo-author1@example.com | Author |
+| demo-author2@example.com | Author |
+| demo-hiker1@example.com | Hiker |
+| demo-hiker2@example.com | Hiker |
+
+### Application URLs
+
+- Client: http://localhost:5173
+- Engine API: http://localhost:5000/api
+- Health check: http://localhost:5000/api/health
+- Mailpit: http://localhost:8025
+
+### Automated Testing
+
+Run all backend tests:
+
+```bash
+docker compose exec engine python -m pytest tests -q
+```
+
+Verify the frontend production build:
+
+```bash
+docker compose exec client npm run build
+```
+
+The KT1 implementation includes 257 automated backend tests.
+
+### Important Notes
+
+Demo accounts are intended exclusively for local development and project demonstration.
+
+Hiking trail data is illustrative and should not be used as an actual hiking guide.
+
+Email notifications are delivered to the local Mailpit service.
+
+The project has been tested from a clean repository clone using an independent Docker Compose environment.

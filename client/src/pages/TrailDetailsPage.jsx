@@ -13,7 +13,17 @@ import { useAuth } from "../context/AuthContext";
 import TrailComments from "../components/TrailComments";
 import TrailInteractions from "../components/TrailInteractions";
 
+import TrailMap from "../components/TrailMap";
+
 import "./TrailDetailsPage.css";
+
+import {
+    Route,
+    TrendingUp,
+    Mountain,
+    Clock,
+    Activity
+} from "lucide-react";
 
 const difficultyNames = {
     easy: "Laka",
@@ -197,6 +207,34 @@ export default function TrailDetailsPage() {
                     </div>
                 )}
 
+                <div className="atlas-trail-metrics">
+                    {[
+                        [Route, trail.distance_km, "km", "Dužina staze"],
+                        [TrendingUp, trail.elevation_gain_m, "m", "Ukupan uspon"],
+                        [Mountain, trail.highest_point_m, "m", "Najviša tačka"],
+                        [Clock, trail.estimated_duration_minutes, "min", "Trajanje"],
+                        [Activity, difficultyNames[trail.difficulty], "", "Težina"]
+                    ].map(([Icon, value, unit, label]) => (
+                        <div className="atlas-metric" key={label}>
+                            <Icon
+                                size={32}
+                                strokeWidth={1.5}
+                                className="atlas-metric-icon"
+                                aria-hidden="true"
+                            />
+
+                            <div className="atlas-metric-value">
+                                {value} <small>{unit}</small>
+                            </div>
+
+                            <span className="atlas-metric-label">
+                                {label}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+
+
                 <h2>Informacije o stazi</h2>
 
                 <div className="trail-detail-grid">
@@ -238,6 +276,8 @@ export default function TrailDetailsPage() {
                     {trail.route_description}
                 </p>
             </section>
+            
+            <TrailMap trails={[trail]} />
 
             <TrailInteractions
              key={`interactions-${trail.id}`}

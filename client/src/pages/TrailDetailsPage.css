@@ -100,3 +100,74 @@
 .comment-card small {
     color: #647067;
 }
+
+.atlas-trail-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #192e29;
+    border-radius: 12px;
+    margin: 30px 0;
+    padding: 24px 12px;
+    gap: 10px;
+}
+
+.atlas-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 14px 8px;
+    border-right: 1px solid #ffffff20;
+    min-width: 0;
+}
+
+.atlas-metric:last-child {
+    border-right: none;
+}
+
+.atlas-metric-icon {
+    font-size: 30px;
+    color: #d9ac73;
+}
+
+.atlas-metric-value {
+    font-family: Georgia, serif;
+    font-size: clamp(18px, 2.5vw, 30px);
+    color: #f3efe5;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.atlas-metric-value small {
+    font-size: 12px;
+    color: #d9ac73;
+}
+
+.atlas-metric-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #c5cfc5;
+}
+
+@media (max-width: 850px) {
+    .atlas-trail-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .atlas-metric {
+        border-right: none;
+    }
+}
+
+@media (max-width: 500px) {
+    .atlas-trail-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .atlas-metric:last-child {
+        grid-column: 1 / -1;
+    }
+}

@@ -1,0 +1,150 @@
+.trag-map-section {
+    margin: 28px 0;
+    padding: 24px;
+    background: #f8f5ed;
+    border: 1px solid #d8d4c9;
+    border-radius: 16px;
+    color: #192e29;
+    min-width: 0;
+}
+
+.trag-map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.trag-map-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #916b42;
+}
+
+.trag-map-heading h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(24px, 4vw, 32px);
+    margin: 10px 0;
+    color: #192e29;
+}
+
+.trag-map-heading p {
+    color: #69736b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.trag-map-count {
+    background: #192e29;
+    color: #f3efe5;
+    border-radius: 30px;
+    padding: 10px 16px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.trag-leaflet-map {
+    width: 100%;
+    height: 420px;
+    border-radius: 10px;
+    z-index: 0;
+    background: #e2e5dc;
+}
+
+.trag-map-marker {
+    background: transparent;
+    border: none;
+}
+
+.trag-map-marker>div {
+    width: 36px;
+    height: 36px;
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px #0003;
+}
+
+.trag-map-marker svg {
+    transform: rotate(45deg);
+}
+
+.trag-map-popup {
+    min-width: 150px;
+    color: #192e29;
+}
+
+.trag-map-popup small {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #916b42;
+}
+
+.trag-map-popup h3 {
+    font-family: Georgia, serif;
+    font-size: 19px;
+    margin: 8px 0;
+}
+
+.trag-map-popup p {
+    margin: 6px 0;
+    font-size: 13px;
+}
+
+.trag-map-popup a {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 700;
+    color: #344e41;
+}
+
+.trag-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 18px;
+}
+
+.trag-map-legend span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.trag-map-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.trag-map-note {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: #69736b;
+}
+
+@media (max-width: 600px) {
+    .trag-map-section {
+        padding: 14px;
+    }
+
+    .trag-map-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .trag-leaflet-map {
+        height: 320px;
+    }
+
+    .trag-map-legend {
+        gap: 12px;
+    }
+}

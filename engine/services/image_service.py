@@ -19,7 +19,12 @@ def save_image(file, category):
     if file is None or not file.filename:
         raise ValueError("Image is required.")
 
-    if category not in ("profiles", "trails", "comments"):
+    if category not in (
+        "profiles",
+        "trails",
+        "comments",
+        "crossings"
+    ):
         raise ValueError("Invalid image category.")
 
     file.stream.seek(0, 2)

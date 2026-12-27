@@ -24,6 +24,7 @@ from routes.websocket_routes import register_websocket_routes
 
 from services.auth_service import is_token_revoked
 from routes.image_routes import image_bp
+from routes.weather_routes import weather_bp
 
 
 def create_app():
@@ -54,6 +55,8 @@ def create_app():
     app.register_blueprint(comment_bp)
     app.register_blueprint(interaction_bp)
     app.register_blueprint(image_bp)
+    app.register_blueprint(weather_bp)
+
     register_websocket_routes(app)
 
     @jwt.token_in_blocklist_loader

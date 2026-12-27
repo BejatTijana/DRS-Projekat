@@ -8,7 +8,8 @@ from models.role_request import RoleRequest
 from services.admin_service import (
     create_role_request,
     review_role_request,
-    delete_user_account
+    delete_user_account,
+    get_admin_statistics
 )
 
 
@@ -214,3 +215,16 @@ def delete_user(user_id):
     return jsonify({
         "message": "User deleted successfully."
     }), 200
+
+@admin_bp.route("/admin/statistics", methods=["GET"])
+@jwt_required()
+def get_statistics():
+
+    if current_user.role != "admin":
+        return jsonify({
+            "message": "Administrator access required."
+        }), 403
+
+    statistics = get_admin_statistics()
+
+    return jsonify(statistics), 200

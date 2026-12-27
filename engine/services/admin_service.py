@@ -150,3 +150,24 @@ def delete_user_account(user_id, admin_id):
 
     db.session.delete(user)
     db.session.commit()
+
+def get_admin_statistics():
+
+    from models.trail import Trail
+
+    hikers = User.query.filter_by(
+        role="hiker"
+    ).count()
+
+    authors = User.query.filter_by(
+        role="author"
+    ).count()
+
+    total_trails = Trail.query.count()
+
+    return {
+        "total_users": hikers + authors,
+        "total_hikers": hikers,
+        "total_authors": authors,
+        "total_trails": total_trails
+    }

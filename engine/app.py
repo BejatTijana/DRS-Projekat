@@ -22,6 +22,7 @@ from routes.trail_routes import trail_bp
 from routes.comment_routes import comment_bp
 from routes.interaction_routes import interaction_bp
 from routes.follow_routes import follow_bp
+from routes.author_routes import author_bp
 from routes.websocket_routes import register_websocket_routes
 
 from services.auth_service import is_token_revoked
@@ -57,6 +58,7 @@ def create_app():
     app.register_blueprint(interaction_bp)
     app.register_blueprint(image_bp)
     app.register_blueprint(follow_bp)
+    app.register_blueprint(author_bp)
 
     register_websocket_routes(app)
 

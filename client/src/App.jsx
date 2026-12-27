@@ -17,6 +17,7 @@ import TrailsPage from "./pages/TrailsPage";
 import CreateTrailPage from "./pages/CreateTrailPage";
 import TrailDetailsPage from "./pages/TrailDetailsPage";
 import FavoritesPage from "./pages/FavoritesPage";
+import FollowingPage from "./pages/FollowingPage";
 import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -107,6 +108,17 @@ export default function App() {
                                 allowedRoles={["hiker", "author"]}
                             >
                                 <FavoritesPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/following"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["hiker", "author"]}
+                            >
+                                <FollowingPage />
                             </ProtectedRoute>
                         }
                     />

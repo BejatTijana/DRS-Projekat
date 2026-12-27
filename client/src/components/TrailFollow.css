@@ -1,0 +1,96 @@
+.trail-follow-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 28px;
+    margin: 24px 0;
+    background: #e9eee5;
+    border: 1px solid #cbd5cb;
+    border-radius: 8px;
+    color: #192e29;
+}
+
+.trail-follow-description {
+    flex: 1;
+    min-width: 200px;
+}
+
+.trail-follow-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #8b704c;
+}
+
+.trail-follow-description h2 {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 400;
+    margin: 10px 0;
+}
+
+.trail-follow-description p {
+    color: #65736b;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.trail-follow-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.trail-follow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    background: #192e29;
+    color: #f3efe5;
+    border: 1px solid #192e29;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.trail-follow-button.following {
+    background: transparent;
+    color: #192e29;
+    border-color: #52796f;
+}
+
+.trail-follow-button:hover {
+    opacity: 0.85;
+}
+
+.trail-follow-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.trail-follow-status {
+    font-size: 12px;
+    color: #52796f;
+}
+
+.trail-follow-panel > .error-message,
+.trail-follow-panel > .success-message {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .trail-follow-panel {
+        padding: 20px;
+    }
+
+    .trail-follow-actions,
+    .trail-follow-button {
+        width: 100%;
+    }
+}

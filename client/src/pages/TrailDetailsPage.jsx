@@ -14,6 +14,7 @@ import TrailComments from "../components/TrailComments";
 import TrailInteractions from "../components/TrailInteractions";
 
 import TrailMap from "../components/TrailMap";
+import TrailFollow from "../components/TrailFollow";
 
 import "./TrailDetailsPage.css";
 
@@ -278,6 +279,11 @@ export default function TrailDetailsPage() {
             </section>
             
             <TrailMap trails={[trail]} />
+
+            <TrailFollow
+                key={`follow-${trail.id}`}
+                trail={trail}
+            />
 
             <TrailInteractions
              key={`interactions-${trail.id}`}

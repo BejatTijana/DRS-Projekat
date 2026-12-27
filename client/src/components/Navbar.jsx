@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
     Link,
@@ -109,11 +108,17 @@ export default function Navbar() {
                             )}
 
                             {["hiker", "author"].includes(
-                                user.role
+                            user.role
                             ) && (
-                                <NavLink to="/favorites">
-                                    Omiljene staze
-                                </NavLink>
+                                <>
+                                    <NavLink to="/favorites">
+                                        Omiljene staze
+                                    </NavLink>
+
+                                    <NavLink to="/following">
+                                        Praćene staze
+                                    </NavLink>
+                                </>
                             )}
 
                             {user.role === "admin" ? (

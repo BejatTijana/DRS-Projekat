@@ -11,6 +11,7 @@ export default function AdminPage() {
 
     const [users, setUsers] = useState([]);
     const [requests, setRequests] = useState([]);
+    const [statistics, setStatistics] = useState(null);
     const [reasons, setReasons] = useState({});
 
     const [loading, setLoading] = useState(true);
@@ -25,14 +26,19 @@ export default function AdminPage() {
 
     const loadData = useCallback(async () => {
         try {
-            const [usersResponse, requestsResponse] =
-                await Promise.all([
-                    api.get("/admin/users"),
-                    api.get("/admin/role-requests")
-                ]);
+            const [
+                usersResponse,
+                requestsResponse,
+                statisticsResponse
+            ] = await Promise.all([
+                api.get("/admin/users"),
+                api.get("/admin/role-requests"),
+                api.get("/admin/statistics")
+            ]);
 
             setUsers(usersResponse.data);
             setRequests(requestsResponse.data);
+            setStatistics(statisticsResponse.data);
 
         } catch (error) {
             setError(
@@ -164,33 +170,65 @@ export default function AdminPage() {
         <main className="page-container">
             <h1>Administracija</h1>
 
-            <div className="admin-statistics">
-                <div className="panel">
-                    <h3>Ukupno korisnika</h3>
-                    <strong>{users.length}</strong>
-                </div>
+        <div className="admin-statistics">
 
-                <div className="panel">
-                    <h3>Zahtjevi na čekanju</h3>
-                    <strong>{pendingCount}</strong>
-                </div>
+        <div className="panel admin-stat-card">
+            <h3>Planinari i autori</h3>
+            <strong>
+                {statistics?.total_users ?? "—"}
+            </strong>
+            <p>Ukupan broj članova</p>
+        </div>
 
-                <div className="panel">
-                    <h3>WebSocket</h3>
+        <div className="panel admin-stat-card">
+            <h3>Planinari</h3>
+            <strong>
+                {statistics?.total_hikers ?? "—"}
+            </strong>
+            <p>Registrovani planinari</p>
+        </div>
 
-                    <p className={
-                        socketStatus === "connected"
-                            ? "success-message"
-                            : "error-message"
-                    }>
-                        {socketStatus === "connected"
-                            ? "Povezan"
-                            : socketStatus === "connecting"
-                                ? "Povezivanje..."
-                                : "Veza prekinuta"}
-                    </p>
-                </div>
-            </div>
+        <div className="panel admin-stat-card">
+            <h3>Autori</h3>
+            <strong>
+                {statistics?.total_authors ?? "—"}
+            </strong>
+            <p>Registrovani autori staza</p>
+        </div>
+
+        <div className="panel admin-stat-card">
+            <h3>Planinarske staze</h3>
+            <strong>
+                {statistics?.total_trails ?? "—"}
+            </strong>
+            <p>Ukupno objavljenih staza</p>
+        </div>
+
+        <div className="panel admin-stat-card">
+            <h3>Zahtjevi na čekanju</h3>
+            <strong>{pendingCount}</strong>
+            <p>Zahtjevi za ulogu autora</p>
+        </div>
+
+        <div className="panel admin-stat-card">
+            <h3>WebSocket</h3>
+
+            <p className={
+                socketStatus === "connected"
+                    ? "success-message"
+                    : "error-message"
+            }>
+                {socketStatus === "connected"
+                    ? "Povezan"
+                    : socketStatus === "connecting"
+                        ? "Povezivanje..."
+                        : "Veza prekinuta"}
+            </p>
+
+            <p>Obavještenja u realnom vremenu</p>
+        </div>
+
+    </div>
 
             {notification && (
                 <div className="admin-notification">

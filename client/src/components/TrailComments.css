@@ -1,0 +1,242 @@
+.trail-comments-section {
+    margin-top: 28px;
+}
+
+.comments-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+    color: #192e29;
+}
+
+.comments-heading > svg {
+    color: #987348;
+    flex-shrink: 0;
+}
+
+.comments-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #987348;
+    font-weight: 600;
+}
+
+.comments-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    margin: 8px 0;
+}
+
+.comments-heading p {
+    color: #647067;
+    margin: 0;
+}
+
+.comments-count {
+    margin-left: auto;
+    background: #192e29;
+    color: #d9ac73;
+    min-width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.enhanced-comment-form {
+    padding: 25px;
+    background: #f3efe5;
+    border: 1px solid #ded8cb;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.enhanced-comment-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #192e29;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.enhanced-comment-form input,
+.enhanced-comment-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d1cbbc;
+    border-radius: 7px;
+    background: #fffdf7;
+    padding: 13px;
+    font: inherit;
+    color: #192e29;
+}
+
+.enhanced-comment-form textarea {
+    resize: vertical;
+}
+
+.enhanced-comment-form .comment-image-upload {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: relative;
+    padding: 20px;
+    border: 1px dashed #b8b09e;
+    border-radius: 9px;
+    cursor: pointer;
+    background: #fffdf7;
+    gap: 15px;
+}
+
+.comment-image-upload svg {
+    color: #987348;
+}
+
+.comment-image-upload small {
+    display: block;
+    color: #647067;
+    margin-top: 5px;
+}
+
+.comment-image-upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.comment-image-upload:focus-within {
+    outline: 2px solid #987348;
+}
+
+.comment-image-preview {
+    position: relative;
+    max-width: 400px;
+}
+
+.comment-image-preview img {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #e4dfd4;
+}
+
+.comment-image-preview button {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    padding: 8px;
+    background: #192e29;
+    color: #fffdf7;
+    border: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.comment-submit {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.enhanced-comment-card {
+    background: #fffdf7;
+    border: 1px solid #ded8cb;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+}
+
+.comment-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.comment-avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: #192e29;
+    color: #d9ac73;
+    border-radius: 50%;
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+.comment-author strong {
+    color: #192e29;
+}
+
+.comment-author small {
+    display: block;
+    color: #647067;
+    margin-top: 4px;
+}
+
+.enhanced-comment-card h3 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+    color: #192e29;
+    margin-bottom: 12px;
+}
+
+.comment-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    color: #526354;
+}
+
+.comment-photo {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: 9px;
+    margin-top: 20px;
+}
+
+.comments-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #647067;
+}
+
+.comments-empty svg {
+    color: #987348;
+}
+
+.comments-empty h3 {
+    font-family: Georgia, serif;
+    color: #192e29;
+    font-weight: 400;
+}
+
+@media (max-width: 600px) {
+    .enhanced-comment-form,
+    .enhanced-comment-card {
+        padding: 16px;
+    }
+
+    .comments-heading {
+        gap: 10px;
+    }
+
+    .comments-heading h2 {
+        font-size: 25px;
+    }
+}

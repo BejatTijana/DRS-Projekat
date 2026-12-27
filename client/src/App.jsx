@@ -6,6 +6,10 @@ import {
 
 import { AuthProvider } from "./context/AuthContext";
 
+import {
+    NotificationProvider
+} from "./context/NotificationContext";
+
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -18,115 +22,135 @@ import CreateTrailPage from "./pages/CreateTrailPage";
 import TrailDetailsPage from "./pages/TrailDetailsPage";
 import FavoritesPage from "./pages/FavoritesPage";
 import AdminPage from "./pages/AdminPage";
+import NotificationsPage from "./pages/NotificationsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 import "./App.css";
 import "./AtlasTheme.css";
 
+
 export default function App() {
+
     return (
         <BrowserRouter>
             <AuthProvider>
-                <Navbar />
+                <NotificationProvider>
 
-                <Routes>
-                    <Route
-                        path="/login"
-                        element={<LoginPage />}
-                    />
+                    <Navbar />
 
-                    <Route
-                        path="/register"
-                        element={<RegisterPage />}
-                    />
+                    <Routes>
 
-                    <Route
-                        path="/"
-                        element={
-                            <ProtectedRoute>
-                                <HomePage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/login"
+                            element={<LoginPage />}
+                        />
 
-                    <Route
-                        path="/profile"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["hiker", "author"]}
-                            >
-                                <ProfilePage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/register"
+                            element={<RegisterPage />}
+                        />
 
-                    <Route
-                        path="/trails"
-                        element={
-                            <ProtectedRoute>
-                                <TrailsPage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/"
+                            element={
+                                <ProtectedRoute>
+                                    <HomePage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="/trails/new"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["author"]}
-                            >
-                                <CreateTrailPage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/profile"
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={["hiker", "author"]}
+                                >
+                                    <ProfilePage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="/trails/:id"
-                        element={
-                            <ProtectedRoute>
-                                <TrailDetailsPage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/trails"
+                            element={
+                                <ProtectedRoute>
+                                    <TrailsPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="/trails/:id/edit"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["author"]}
-                            >
-                                <CreateTrailPage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/trails/new"
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={["author"]}
+                                >
+                                    <CreateTrailPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="/favorites"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["hiker", "author"]}
-                            >
-                                <FavoritesPage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/trails/:id"
+                            element={
+                                <ProtectedRoute>
+                                    <TrailDetailsPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="/admin"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["admin"]}
-                            >
-                                <AdminPage />
-                            </ProtectedRoute>
-                        }
-                    />
+                        <Route
+                            path="/trails/:id/edit"
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={["author"]}
+                                >
+                                    <CreateTrailPage />
+                                </ProtectedRoute>
+                            }
+                        />
 
-                    <Route
-                        path="*"
-                        element={<NotFoundPage />}
-                    />
-                </Routes>
+                        <Route
+                            path="/favorites"
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={["hiker", "author"]}
+                                >
+                                    <FavoritesPage />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/notifications"
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={["hiker", "author"]}
+                                >
+                                    <NotificationsPage />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/admin"
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={["admin"]}
+                                >
+                                    <AdminPage />
+                                </ProtectedRoute>
+                            }
+                        />
+
+                        <Route
+                            path="*"
+                            element={<NotFoundPage />}
+                        />
+
+                    </Routes>
+
+                </NotificationProvider>
             </AuthProvider>
         </BrowserRouter>
     );

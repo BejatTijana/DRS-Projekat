@@ -175,6 +175,12 @@ export default function TrailDetailsPage() {
                 <h1>{trail.name}</h1>
                 <h2>{trail.mountain_massif}</h2>
 
+                <p>
+                    <Link to={`/authors/${trail.author_id}`}>
+                        Pogledaj profil autora
+                    </Link>
+                </p>
+
                 {trail.image && (
                     <img
                         className="trail-detail-image"

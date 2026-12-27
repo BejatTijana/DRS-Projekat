@@ -1,0 +1,140 @@
+.author-hero {
+    background: #192e29;
+    color: #f3efe5;
+    border-radius: 8px;
+    padding: 38px;
+    margin: 24px 0;
+}
+
+.author-eyebrow {
+    color: #d9ac73;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
+
+.author-identity {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 30px;
+}
+
+.author-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #d9ac73;
+    flex-shrink: 0;
+}
+
+.author-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #52796f;
+    font-family: Georgia, serif;
+    font-size: 42px;
+}
+
+.author-identity h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(30px, 5vw, 48px);
+    color: #f3efe5;
+    margin: 0 0 10px;
+}
+
+.author-role {
+    color: #d9ac73;
+    font-size: 15px;
+}
+
+.author-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: #cbd5cb;
+    font-size: 13px;
+}
+
+.author-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.author-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 28px 0 42px;
+}
+
+.author-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 28px 18px;
+    background: #f3efe5;
+    border: 1px solid #cbd5cb;
+    border-radius: 8px;
+    color: #52796f;
+}
+
+.author-stat-card strong {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: 400;
+    color: #192e29;
+}
+
+.author-stat-card span {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.author-stat-card small {
+    font-size: 12px;
+    color: #65736b;
+}
+
+.author-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.author-section-heading h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 30px;
+    color: #192e29;
+}
+
+.author-section-heading span {
+    font-size: 13px;
+    color: #65736b;
+}
+
+@media (max-width: 700px) {
+
+    .author-hero {
+        padding: 24px;
+    }
+
+    .author-identity {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .author-statistics {
+        grid-template-columns: 1fr;
+    }
+}

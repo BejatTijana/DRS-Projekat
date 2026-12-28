@@ -7,6 +7,9 @@ from models.trail import Trail
 from models.rating import Rating
 from models.favorite import Favorite
 
+from services.popular_trails_service import (
+    invalidate_popular_trails
+)
 
 interaction_bp = Blueprint(
     "interactions",
@@ -66,6 +69,7 @@ def rate_trail(trail_id):
 
     db.session.execute(statement)
     db.session.commit()
+    invalidate_popular_trails()
 
     return jsonify({
         "message": "Rating saved successfully."
@@ -135,6 +139,7 @@ def add_favorite(trail_id):
 
     db.session.execute(statement)
     db.session.commit()
+    invalidate_popular_trails()
 
     return jsonify({
         "message": "Trail added to favorites."
@@ -165,6 +170,7 @@ def remove_favorite(trail_id):
 
     db.session.delete(favorite)
     db.session.commit()
+    invalidate_popular_trails()
 
     return jsonify({
         "message": "Trail removed from favorites."

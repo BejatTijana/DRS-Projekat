@@ -9,6 +9,11 @@ from extensions import db
 from models.trail import Trail
 from services.image_service import save_image
 
+from services.popular_trails_service import (
+    get_popular_trails,
+    invalidate_popular_trails
+)
+
 from services.trail_service import (
     validate_trail,
     create_trail,
@@ -229,8 +234,10 @@ def upload_trail_image(trail_id):
         )
 
         trail.image = image_path
-
+        
         db.session.commit()
+
+        invalidate_popular_trails()
 
     except ValueError as error:
         db.session.rollback()
@@ -243,3 +250,10 @@ def upload_trail_image(trail_id):
         "message": "Trail image uploaded successfully.",
         "trail": trail.to_dict()
     }), 200
+@trail_bp.route("/popular", methods=["GET"])
+@jwt_required()
+def popular_trails():
+
+    return jsonify(
+        get_popular_trails()
+    ), 200

@@ -8,6 +8,9 @@ from models.role_request import RoleRequest
 from models.user import User
 from services.email_service import notify_role_decision
 from services.notification_service import publish_role_request
+from services.popular_trails_service import (
+    invalidate_popular_trails
+)
 
 def create_role_request(user):
 
@@ -150,3 +153,4 @@ def delete_user_account(user_id, admin_id):
 
     db.session.delete(user)
     db.session.commit()
+    invalidate_popular_trails()

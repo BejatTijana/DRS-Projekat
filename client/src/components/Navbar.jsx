@@ -111,9 +111,15 @@ export default function Navbar() {
                             {["hiker", "author"].includes(
                                 user.role
                             ) && (
-                                <NavLink to="/favorites">
-                                    Omiljene staze
-                                </NavLink>
+                                <>
+                                    <NavLink to="/favorites">
+                                        Omiljene staze
+                                    </NavLink>
+
+                                    <NavLink to="/diary">
+                                        Moj dnevnik
+                                    </NavLink>
+                                </>
                             )}
 
                             {user.role === "admin" ? (

@@ -3,7 +3,9 @@ import re
 
 from extensions import db
 from models.trail import Trail
-
+from services.popular_trails_service import (
+    invalidate_popular_trails
+)
 
 TEXT_FIELDS = {
     "name": 150,
@@ -157,6 +159,7 @@ def create_trail(data, author_id, image_path):
     db.session.add(trail)
     db.session.commit()
 
+    invalidate_popular_trails()
     return trail
 
 
@@ -189,6 +192,7 @@ def update_trail(trail, data):
 
     db.session.commit()
 
+    invalidate_popular_trails()
     return trail
 
 
@@ -196,3 +200,5 @@ def delete_trail(trail):
 
     db.session.delete(trail)
     db.session.commit()
+
+    invalidate_popular_trails()

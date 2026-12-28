@@ -24,7 +24,8 @@ def get_image(category, filename):
     allowed_categories = (
         "profiles",
         "trails",
-        "comments"
+        "comments",
+        "crossings"
     )
 
     if category not in allowed_categories:

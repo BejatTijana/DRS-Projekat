@@ -5,6 +5,7 @@ import api from "../services/api";
 import { getImageUrl } from "../services/images";
 import { useAuth } from "../context/AuthContext";
 import TrailMap from "../components/TrailMap";
+import PopularTrails from "../components/PopularTrails";
 
 import "./TrailsPage.css";
 
@@ -74,7 +75,7 @@ export default function TrailsPage() {
                     </Link>
                 )}
             </div>
-
+            {!search.trim() && <PopularTrails />}
             <input
                 className="trail-search"
                 type="search"

@@ -16,6 +16,7 @@ export default function AdminPage() {
 
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
+    const [reportLoading, setReportLoading] = useState(false);
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -120,6 +121,51 @@ export default function AdminPage() {
         }
     }
 
+    async function downloadReport() {
+
+    setError("");
+    setSuccess("");
+    setReportLoading(true);
+
+    try {
+        const response = await api.get(
+            "/admin/report",
+            {
+                responseType: "blob",
+                timeout: 40000
+            }
+        );
+
+        const url = URL.createObjectURL(
+            response.data
+        );
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "TRAG-izvjestaj.pdf";
+
+        document.body.appendChild(link);
+
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+        setSuccess("PDF izvještaj je generisan.");
+
+    } catch {
+        setError(
+            "Generisanje PDF izvještaja nije uspjelo."
+        );
+
+    } finally {
+        setReportLoading(false);
+    }
+}
+
     async function deleteUser(userId) {
         if (!window.confirm(
             "Da li sigurno želite obrisati korisnika?"
@@ -169,6 +215,34 @@ export default function AdminPage() {
     return (
         <main className="page-container">
             <h1>Administracija</h1>
+
+            {success && (
+                <p className="success-message">{success}</p>
+            )}
+
+        <section className="panel admin-report-panel">
+
+            <div>
+                <h2>Statistički izvještaj</h2>
+
+                <p>
+                    Pregled najbolje ocijenjenih autora,
+                    najposjećenijeg planinskog masiva
+                    i evidentiranih prelazaka.
+                </p>
+            </div>
+
+            <button
+                className="primary-button"
+                disabled={reportLoading}
+                onClick={downloadReport}
+            >
+                {reportLoading
+                    ? "Generisanje izvještaja..."
+                    : "Generiši PDF izvještaj"}
+            </button>
+
+        </section>
 
         <div className="admin-statistics">
 
@@ -244,10 +318,6 @@ export default function AdminPage() {
 
             {error && (
                 <p className="error-message">{error}</p>
-            )}
-
-            {success && (
-                <p className="success-message">{success}</p>
             )}
 
             {loading ? (

@@ -4,6 +4,36 @@ from extensions import db
 from models.user import User
 from models.trail import Trail
 from models.rating import Rating
+from models.trail_crossing import TrailCrossing
+
+
+def get_highest_peak(author_id):
+
+    trail = (
+        db.session.query(Trail)
+        .join(
+            TrailCrossing,
+            TrailCrossing.trail_id == Trail.id
+        )
+        .filter(
+            TrailCrossing.user_id == author_id
+        )
+        .order_by(
+            Trail.highest_point_m.desc(),
+            Trail.id.asc()
+        )
+        .first()
+    )
+
+    if trail is None:
+        return None
+
+    return {
+        "id": trail.id,
+        "name": trail.name,
+        "mountain_massif": trail.mountain_massif,
+        "highest_point_m": trail.highest_point_m
+    }
 
 
 def get_author_profile(author_id):
@@ -30,6 +60,8 @@ def get_author_profile(author_id):
         Trail.author_id == author_id
     ).one()
 
+    highest_peak = get_highest_peak(author_id)
+
     return {
         "id": author.id,
         "first_name": author.first_name,
@@ -46,8 +78,8 @@ def get_author_profile(author_id):
                 else None
             ),
             "rating_count": rating_count,
-            "highest_peak": None,
-            "diary_available": False
+            "highest_peak": highest_peak,
+            "diary_available": True
         },
 
         "trails": [

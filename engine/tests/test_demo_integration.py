@@ -1,3 +1,4 @@
+
 from types import SimpleNamespace
 
 import pytest
@@ -58,6 +59,18 @@ def integration_context(monkeypatch):
 
         return 6
 
+    def mock_activity(received_users, received_trails):
+        calls.append("activity")
+
+        assert received_users is users
+        assert received_trails is trails
+
+        return {
+            "crossings": 12,
+            "follows": 8,
+            "notifications": 6,
+        }
+
     def mock_profiles(received_users):
         calls.append("profiles")
 
@@ -92,7 +105,23 @@ def integration_context(monkeypatch):
     )
 
     monkeypatch.setattr(
+        module, "seed_activity", mock_activity
+    )
+
+    monkeypatch.setattr(
         module, "seed_profiles", mock_profiles
+    )
+
+    monkeypatch.setattr(
+        module,
+        "invalidate_popular_trails",
+        lambda: calls.append("invalidate_popular"),
+    )
+
+    monkeypatch.setattr(
+        module,
+        "invalidate_top_authors",
+        lambda: calls.append("invalidate_authors"),
     )
 
     monkeypatch.setattr(
@@ -128,8 +157,11 @@ def test_all_modules_connected(integration_context):
         "admin",
         "interactions",
         "comments",
+        "activity",
         "profiles",
         "commit",
+        "invalidate_popular",
+        "invalidate_authors",
     ]
 
 
@@ -138,7 +170,6 @@ def test_successful_seed_commits(integration_context):
     module.seed_demo()
 
     assert "commit" in integration_context
-
     assert "rollback" not in integration_context
 
 
@@ -160,8 +191,9 @@ def test_failed_seed_rolls_back(
         module.seed_demo()
 
     assert "rollback" in integration_context
-
     assert "commit" not in integration_context
+    assert "invalidate_popular" not in integration_context
+    assert "invalidate_authors" not in integration_context
 
 
 def test_failed_seed_cleans_trail_images(
@@ -214,6 +246,9 @@ def test_commit_failure_cleans_images(
         ],
     ) in integration_context
 
+    assert "invalidate_popular" not in integration_context
+    assert "invalidate_authors" not in integration_context
+
 
 def test_successful_seed_prints_summary(
     integration_context,
@@ -228,3 +263,66 @@ def test_successful_seed_prints_summary(
     assert "New ratings: 12" in output
     assert "New favorites: 6" in output
     assert "New comments: 6" in output
+    assert "New crossings: 12" in output
+    assert "New follows: 8" in output
+    assert "New notifications: 6" in output
+
+
+def test_activity_failure_rolls_back(
+    integration_context,
+    monkeypatch,
+):
+
+    def fail_activity(*args):
+        raise RuntimeError("Activity seed failed")
+
+    monkeypatch.setattr(
+        module,
+        "seed_activity",
+        fail_activity,
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="Activity seed failed",
+    ):
+        module.seed_demo()
+
+    assert "rollback" in integration_context
+    assert "commit" not in integration_context
+    assert "profiles" not in integration_context
+    assert "invalidate_popular" not in integration_context
+    assert "invalidate_authors" not in integration_context
+
+    assert (
+        "cleanup",
+        ["trails/test.jpg"],
+    ) in integration_context
+
+
+def test_caches_invalidated_after_commit(
+    integration_context,
+):
+
+    module.seed_demo()
+
+    commit_index = integration_context.index("commit")
+
+    popular_index = integration_context.index(
+        "invalidate_popular"
+    )
+
+    authors_index = integration_context.index(
+        "invalidate_authors"
+    )
+
+    assert commit_index < popular_index
+    assert commit_index < authors_index
+
+    assert integration_context.count(
+        "invalidate_popular"
+    ) == 1
+
+    assert integration_context.count(
+        "invalidate_authors"
+    ) == 1

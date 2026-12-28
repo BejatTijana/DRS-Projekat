@@ -524,7 +524,7 @@ Test date: 28 December 2026.
 | Verification | Result |
 |---|---|
 | Targeted integration tests | 122 passed |
-| Complete backend test suite | 599 passed |
+| Complete backend test suite | 601 passed |
 | Failed backend tests | 0 |
 | Backend test execution time | 176.50 seconds |
 | Frontend production build | Successful |
@@ -612,7 +612,7 @@ KT1 implementation is complete.
 The extended application features have been
 implemented and integrated into integration/final.
 
-All 599 backend tests passed during the
+All 601 backend tests passed during the
 integration test run on 28 December 2026.
 
 The frontend production build passed.
@@ -646,3 +646,14 @@ Distributed Computer Systems (DRS)
 Academic year 2026/2027
 
 TRAG — Hiking Atlas
+
+## Extended demo activity
+
+The demo dataset also includes:
+
+- 12 recorded trail crossings.
+- 8 trail following records.
+- 6 demo notifications.
+
+Two consecutive seed runs confirmed that existing
+demo records are not duplicated.

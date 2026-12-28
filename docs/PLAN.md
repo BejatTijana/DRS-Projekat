@@ -57,3 +57,22 @@ Branch: feature/trail-management
 18.12. - Integration and final verification
 19.12. - Individual preparation for defense
 20.12. - Team preparation for defense
+## Integration status - 28 December 2026
+
+- All feature branches integrated into integration/final.
+- Extended demo activity implemented.
+- Demo seed idempotence verified.
+- 601 automated backend tests passed.
+- Frontend production build passed.
+- All seven Docker services running.
+- Engine, PostgreSQL and Redis health checks passed.
+- Weather worker completed a successful check cycle.
+- Initial weather unavailability handled without a crash.
+
+Remaining tasks:
+
+- Complete end-to-end functional testing.
+- Verify live crossing notifications.
+- Verify simulated severe weather alerts and deduplication.
+- Verify the application on all team members' computers.
+- Merge integration/final into main after verification.

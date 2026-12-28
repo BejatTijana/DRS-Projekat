@@ -1,3 +1,4 @@
+
 import argparse
 from pathlib import Path
 
@@ -10,6 +11,14 @@ from demo.demo_profiles import seed_profiles
 from demo.demo_trails import seed_trails
 from demo.demo_interactions import seed_interactions
 from demo.demo_comments import seed_comments
+from demo.demo_activity import seed_activity
+
+from services.popular_trails_service import (
+    invalidate_popular_trails,
+)
+from services.author_cache_service import (
+    invalidate_top_authors,
+)
 
 
 def cleanup_images(created_images):
@@ -34,7 +43,7 @@ def seed_demo():
 
             print("\n--- Users ---")
             users = seed_users()
-            
+
             existing_profiles = {
                 user.profile_image
                 for user in users.values()
@@ -62,6 +71,12 @@ def seed_demo():
                 trails,
             )
 
+            print("\n--- Hiking activity ---")
+            activity = seed_activity(
+                users,
+                trails,
+            )
+
             print("\n--- Profile images ---")
 
             try:
@@ -83,6 +98,9 @@ def seed_demo():
             cleanup_images(created_images)
             raise
 
+        invalidate_popular_trails()
+        invalidate_top_authors()
+
         print("\n=== DEMO DATA READY ===")
         print(f"Demo users: {len(users)}")
         print(f"Demo trails: {len(trails)}")
@@ -90,6 +108,9 @@ def seed_demo():
         print(f"New ratings: {interactions['ratings']}")
         print(f"New favorites: {interactions['favorites']}")
         print(f"New comments: {comments}")
+        print(f"New crossings: {activity['crossings']}")
+        print(f"New follows: {activity['follows']}")
+        print(f"New notifications: {activity['notifications']}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,33 @@
+.navbar-links .notification-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 8px;
+    border-radius: 50%;
+    text-decoration: none;
+}
+
+.navbar-links .notification-bell:hover {
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.notification-bell-count {
+    position: absolute;
+    top: -2px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #a34e3c;
+    color: #ffffff;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}

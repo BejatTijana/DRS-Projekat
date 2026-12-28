@@ -23,9 +23,10 @@ from routes.comment_routes import comment_bp
 from routes.interaction_routes import interaction_bp
 from routes.crossing_routes import crossing_bp
 from routes.websocket_routes import register_websocket_routes
+from routes.image_routes import image_bp
+from routes.weather_routes import weather_bp
 
 from services.auth_service import is_token_revoked
-from routes.image_routes import image_bp
 
 
 def create_app():
@@ -57,6 +58,7 @@ def create_app():
     app.register_blueprint(interaction_bp)
     app.register_blueprint(image_bp)
     app.register_blueprint(crossing_bp)
+    app.register_blueprint(weather_bp)
 
     register_websocket_routes(app)
 

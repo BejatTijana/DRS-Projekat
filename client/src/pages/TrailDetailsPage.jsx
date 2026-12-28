@@ -12,9 +12,9 @@ import { useAuth } from "../context/AuthContext";
 
 import TrailComments from "../components/TrailComments";
 import TrailInteractions from "../components/TrailInteractions";
-
 import TrailMap from "../components/TrailMap";
 import TrailCrossings from "../components/TrailCrossings";
+import TrailWeather from "../components/TrailWeather";
 
 import "./TrailDetailsPage.css";
 
@@ -235,7 +235,6 @@ export default function TrailDetailsPage() {
                     ))}
                 </div>
 
-
                 <h2>Informacije o stazi</h2>
 
                 <div className="trail-detail-grid">
@@ -277,16 +276,22 @@ export default function TrailDetailsPage() {
                     {trail.route_description}
                 </p>
             </section>
-            
+
             <TrailMap trails={[trail]} />
+
+            <TrailWeather
+                key={`weather-${trail.id}`}
+                trail={trail}
+            />
+
             <TrailCrossings
                 key={`crossings-${trail.id}`}
                 trail={trail}
             />
 
             <TrailInteractions
-             key={`interactions-${trail.id}`}
-             trail={trail}
+                key={`interactions-${trail.id}`}
+                trail={trail}
             />
 
             <TrailComments

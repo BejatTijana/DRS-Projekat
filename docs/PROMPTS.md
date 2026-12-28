@@ -150,8 +150,140 @@ Contributor: Tijana Bejat
 ## Known limitations
 
 - Email delivery is currently tested locally using Mailpit.
-- Extended project requirements beyond KT1
-  are not yet implemented.
 - The generated homepage image is illustrative
   and does not represent a verified hiking location.
-- Additional automated test coverage is planned.
+- Final integrated functional verification is pending.
+
+
+## 18–20.12.2026 — KT1 verification and demo data
+
+### AI-assisted tasks
+
+- Automated backend test development.
+- User management and interaction testing.
+- Administration and trail management testing.
+- Reproducible demo user accounts.
+- Demo trails and profile images.
+- Demo ratings, favorites and comments.
+- Demo author role requests.
+- Clean repository setup verification.
+- Project documentation updates.
+
+## 23–28.12.2026 — Extended project functionality
+
+### Representative prompt topics
+
+The following entries summarize AI assistance
+topics rather than reproduce exact historical prompts.
+
+- Divide remaining project requirements among
+  four team members.
+- Implement hiking diary models, routes and frontend.
+- Validate crossing data and image uploads.
+- Determine the fastest recorded trail crossing.
+- Extend comments with optional images.
+- Queue email notifications to trail authors.
+- Implement popular trail rankings using Redis.
+- Implement following and unfollowing trails.
+- Notify followers about new trail crossings.
+- Implement public author profiles and statistics.
+- Determine the highest recorded summit.
+- Generate administrative PDF reports using ReportLab.
+- Execute report generation in a separate process.
+- Cache top author rankings and invalidate stale data.
+- Integrate Open-Meteo weather forecasts.
+- Display current weather and three-day forecasts.
+- Implement primary and backup weather caches.
+- Implement a distributed Circuit Breaker.
+- Use atomic Redis operations and Lua scripts.
+- Implement persistent user notifications.
+- Integrate Flask-Sock and Redis Pub/Sub.
+- Implement a periodic weather monitoring worker.
+- Detect dangerous weather conditions.
+- Prevent duplicate weather alerts.
+- Implement automated tests for new functionality.
+
+### Development approach
+
+- Individual feature branches were used.
+- Implementation was divided into smaller tasks.
+- Backend and frontend components were developed.
+- Automated tests were added for new functionality.
+- Individual functionality was manually checked
+  during development.
+- Git commits were created for completed tasks.
+
+## 28.12.2026 — Final integration
+
+### AI-assisted tasks
+
+- Plan the order of feature branch integration.
+- Resolve merge conflicts in shared application files.
+- Combine Flask models, routes and services.
+- Combine React routes and navigation.
+- Connect weather service to Redis caching.
+- Connect weather service to Circuit Breaker.
+- Share weather data between API and Weather Worker.
+- Connect crossing creation to follower notifications.
+- Combine cache invalidation operations.
+- Update automated integration tests.
+- Investigate build and configuration issues.
+- Prepare technical documentation.
+
+### Verification
+
+The following results were observed during
+the integration test run:
+
+- PostgreSQL and Redis health checks passed.
+- Frontend dependency installation succeeded.
+- Frontend production build succeeded.
+- Targeted integration tests: 122 passed.
+- Complete backend test suite: 599 passed.
+- Failed backend tests: 0.
+- Backend test duration: 176.50 seconds.
+- Git diff validation passed.
+
+A frontend bundle size warning was reported,
+but it did not prevent successful compilation.
+
+### Documentation
+
+AI assistance was used to prepare:
+
+- DIARY.md
+- WEATHER.md
+- WEATHER_RESILIENCE.md
+- FOLLOWING_REPORTS.md
+- Updated README.md
+- Updated API.md
+- Updated PLAN.md
+- Updated PROMPTS.md
+
+Individual documentation commits were transferred
+to the integration branch using git cherry-pick
+to preserve original authorship.
+
+### Remaining verification
+
+- Weather Worker startup and runtime behavior.
+- End-to-end notification delivery.
+- Weather alert generation and duplicate prevention.
+- Final integrated user interface testing.
+- Testing on all team members' computers.
+- Final merge into main.
+
+## AI usage and team responsibility
+
+AI assistance was used for planning, code generation,
+debugging, test suggestions, design and documentation.
+
+Generated code and documentation must be reviewed
+against the actual implementation.
+
+The team remains responsible for understanding
+the code, validating its behavior and explaining
+implementation decisions during project defense.
+
+No automated test result should be reported as
+successful unless it has actually been observed.

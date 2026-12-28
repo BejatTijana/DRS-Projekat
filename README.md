@@ -14,22 +14,28 @@ Faculty of Technical Sciences, University of Novi Sad,
 academic year 2026/2027.
 
 The platform allows hikers to discover trails,
-manage their profiles, rate trails, save favorites
-and share their experiences.
+manage their profiles, rate trails, save favorites,
+record hiking activities and follow trails.
 
-Authors can publish and manage their own trails,
-while administrators manage users and author requests.
+Authors can publish and manage their own trails.
+
+Administrators manage users, author requests,
+application statistics and PDF reports.
+
+The platform integrates weather forecasts,
+real-time notifications, distributed caching
+and background processing.
 
 ## Team
 
 | Member | Responsibilities |
 |---|---|
-| Tijana Bejat | Authentication, infrastructure, Docker, client integration and visual identity |
-| Tijana Blagojevic | User management, profiles, ratings and favorites |
-| Teodora | Administration, author requests, WebSocket notifications and email worker |
-| Jovana | Trail management, trail images and comments |
+| Tijana Bejat | Authentication, infrastructure, Docker, visual identity, weather API, final integration and testing |
+| Tijana Blagojevic | User management, profiles, ratings, favorites, trail following, author profiles, statistics, PDF reports and author caching |
+| Teodora | Administration, author requests, email worker, WebSocket notifications, weather caching, Circuit Breaker and weather worker |
+| Jovana | Trail management, trail images, comments, hiking diary, crossing records and popular trail caching |
 
-## Features — KT1
+## Features
 
 ### Authentication
 
@@ -45,9 +51,8 @@ while administrators manage users and author requests.
 
 ### User management
 
-- User registration.
-- Input validation.
-- Profile editing.
+- User registration and input validation.
+- Personal profile editing.
 - Profile image upload.
 - Author role requests.
 - Administrator approval or rejection.
@@ -61,14 +66,105 @@ while administrators manage users and author requests.
 - Trail creation, viewing, editing and deletion.
 - Mandatory image when creating a trail.
 - Author ownership verification.
-- Geographic coordinates.
+- Geographic coordinates of the highest point.
 - Trail distance and elevation information.
 - Difficulty and estimated duration.
-- Recommended equipment and route description.
-- Trail tags and search.
+- Recommended season and departure time.
+- Recommended group size and equipment.
+- Route description and trail tags.
+- Trail search and interactive maps.
 - Ratings from 1 to 5.
 - Favorite trails.
-- Basic trail comments.
+- Comments with optional images.
+- Email notifications to trail authors.
+
+### Hiking diary
+
+- Recording completed trail crossings.
+- Crossing date and duration.
+- Distance and weather conditions.
+- Optional crossing photograph.
+- Personal hiking diary.
+- Editing and deleting personal records.
+- Viewing crossings associated with a trail.
+- Fastest recorded trail crossing.
+- Personal hiking activity statistics.
+
+### Trail following
+
+- Following and unfollowing trails.
+- Personal list of followed trails.
+- Notifications about new trail crossings.
+- Real-time notification delivery.
+- Persistent notifications for offline users.
+- Read and unread notification management.
+
+### Weather information
+
+- Open-Meteo API integration.
+- Current weather at the highest point of a trail.
+- Temperature, wind speed and precipitation.
+- Visibility information.
+- Three-day weather forecast.
+- Server-side weather API communication.
+- Redis weather caching.
+- Backup weather data.
+- Stale data indicators.
+- Timeout and error handling.
+
+### Weather resilience
+
+- Distributed Circuit Breaker.
+- CLOSED, OPEN and HALF_OPEN states.
+- Shared Redis state.
+- Atomic state transitions using Lua.
+- Controlled recovery attempts.
+- Graceful handling of external API failures.
+- Shared weather cache for nearby coordinates.
+
+### Weather alerts
+
+- Separate periodic weather worker.
+- Monitoring trails with active followers.
+- Analysis of the next 24 hours.
+- Thunderstorm detection.
+- Strong wind detection.
+- Heavy precipitation detection.
+- Persistent weather notifications.
+- Real-time WebSocket delivery.
+- Redis-based duplicate alert prevention.
+
+### Author profiles
+
+- Public author information for authenticated users.
+- Profile image and country.
+- Account creation date.
+- Published trail count.
+- Average rating and rating count.
+- Highest recorded summit.
+- List of published trails.
+
+### Administration and reporting
+
+- User and author request management.
+- Total number of hikers and authors.
+- Total number of published trails.
+- Downloadable PDF reports.
+- Top five rated authors.
+- Most visited mountain massif.
+- Total recorded trail crossings.
+- PDF generation in a separate Python process.
+
+### Distributed caching
+
+- Popular trail rankings.
+- Top author rankings.
+- Current weather forecasts.
+- Backup weather forecasts.
+- Configurable cache expiration.
+- Cache invalidation after relevant data changes.
+- Shared Circuit Breaker state.
+- Duplicate weather alert prevention.
 
 ### User interface
 
@@ -77,9 +173,13 @@ while administrators manage users and author requests.
 - Responsive layouts.
 - Custom mountain imagery.
 - Role-based navigation.
-- Login and registration pages.
+- Interactive maps using Leaflet.
 - Trail catalog and trail details.
 - Personal profile and favorites.
+- Hiking diary and followed trails.
+- Weather forecast cards.
+- Notification bell and unread counter.
+- Author profiles.
 - Administration dashboard.
 
 ## Technologies
@@ -91,6 +191,10 @@ while administrators manage users and author requests.
 - JavaScript
 - Axios
 - React Router
+- Leaflet
+- React Leaflet
+- OpenStreetMap
+- Lucide React
 - CSS
 
 ### Backend
@@ -102,43 +206,115 @@ while administrators manage users and author requests.
 - Flask-Sock
 - Flask-CORS
 - Pillow
+- ReportLab
+- urllib
+- subprocess
 
 ### Data and infrastructure
 
 - PostgreSQL 17
 - Redis 7
+- Redis Pub/Sub
+- Lua
 - Docker
 - Docker Compose
 - Mailpit
 - SMTP
 - pytest
+- Git and GitHub
+
+### External services
+
+- Open-Meteo — weather forecasts.
+- OpenStreetMap — map tiles.
 
 ## Architecture
 
-The application uses a distributed architecture
-with four main components:
+The application uses four main components:
 
 1. Client — React frontend.
 2. Engine — Flask REST API and WebSocket server.
 3. Database — PostgreSQL relational database.
-4. Redis — temporary authentication data,
-   token revocation, notifications and email queue.
+4. Redis — distributed caching, authentication
+   data, token revocation, notifications and queues.
 
-Additional services:
+Additional services and processes:
 
-- Email Worker — separate process responsible
-  for sending email notifications.
-- Mailpit — local SMTP server and email testing interface.
+- Email Worker — asynchronous email processing.
+- Weather Worker — periodic weather monitoring.
+- Report Worker — PDF generation in a separate process.
+- Mailpit — local SMTP and email testing interface.
 
-The Client communicates exclusively with the Engine.
+### Communication
+
+    React Client
+         |
+         | REST API / WebSocket
+         v
+    Flask Engine
+         |
+         +---- PostgreSQL
+         |
+         +---- Redis
+         |
+         +---- Open-Meteo API
+         |
+         +---- Report Worker
+
+    Redis Email Queue
+         |
+         v
+    Email Worker
+         |
+         v
+    Mailpit / SMTP
+
+    Weather Worker
+         |
+         +---- PostgreSQL
+         +---- Redis
+         +---- Shared Weather Service
+                    |
+                    v
+               Open-Meteo API
+
+The Client communicates with the Engine for
+application data and business operations.
+
+Map tiles are loaded from OpenStreetMap.
 
 The Engine manages database access, authentication,
 authorization and application business logic.
 
+The Client does not communicate directly with
+PostgreSQL, Redis or the Open-Meteo API.
+
 Redis Pub/Sub is used for real-time notifications.
 
-Email tasks are processed asynchronously by the
-Email Worker.
+PostgreSQL stores persistent application data
+and user notifications.
+
+## Redis usage
+
+| Purpose | Expiration |
+|---|---|
+| Failed login tracking and account lockout | 15 minutes |
+| Revoked JWT identifiers | Until token expiration |
+| Popular trails | 10 minutes |
+| Top authors | 10 minutes |
+| Primary weather cache | 30 minutes |
+| Backup weather cache | 6 hours |
+| Circuit Breaker recovery period | 60 seconds |
+| Duplicate weather alert prevention | 24 hours |
+
+Redis is also used for email queues,
+Pub/Sub channels and shared Circuit Breaker state.
+
+Ranking caches are invalidated after relevant
+database changes.
+
+Weather cache keys use geographic coordinates
+rounded to two decimal places.
 
 ## Project structure
 
@@ -152,6 +328,7 @@ Email Worker.
     │   │   └── services/
     │   └── Dockerfile
     ├── engine/
+    │   ├── demo/
     │   ├── models/
     │   ├── routes/
     │   ├── services/
@@ -160,12 +337,19 @@ Email Worker.
     │   ├── config.py
     │   ├── extensions.py
     │   ├── email_worker.py
+    │   ├── weather_worker.py
+    │   ├── report_worker.py
+    │   ├── seed_demo.py
     │   ├── requirements.txt
     │   └── Dockerfile
     ├── docs/
     │   ├── API.md
     │   ├── PLAN.md
-    │   └── PROMPTS.md
+    │   ├── PROMPTS.md
+    │   ├── DIARY.md
+    │   ├── WEATHER.md
+    │   ├── WEATHER_RESILIENCE.md
+    │   └── FOLLOWING_REPORTS.md
     ├── .env.example
     ├── .gitignore
     ├── AGENTS.md
@@ -177,6 +361,7 @@ Email Worker.
 - Git
 - Docker Desktop
 - Docker Compose
+- Python 3 for local secret generation
 
 ## Installation
 
@@ -184,6 +369,11 @@ Clone the repository:
 
     git clone https://github.com/BejatTijana/DRS-Projekat.git
     cd DRS-Projekat
+
+The integrated version is currently available
+on the integration/final branch:
+
+    git switch integration/final
 
 Create a local environment configuration.
 
@@ -205,8 +395,8 @@ Windows:
 
     py -c "import secrets; print(secrets.token_hex(32))"
 
-Replace JWT_SECRET_KEY in the .env file with
-the generated value.
+Replace JWT_SECRET_KEY in the .env file
+with the generated value.
 
 Never commit the .env file or expose secret keys.
 
@@ -218,6 +408,21 @@ Check the containers:
 
     docker compose ps
 
+## Docker Compose services
+
+| Service | Purpose |
+|---|---|
+| client | React frontend |
+| engine | Flask REST API and WebSocket server |
+| db | PostgreSQL database |
+| redis | Distributed cache and messaging |
+| mailpit | Local SMTP and email testing |
+| email-worker | Background email processing |
+| weather-worker | Periodic weather monitoring |
+
+The report worker is started on demand
+as a separate Python subprocess.
+
 ## Application URLs
 
 | Service | URL or address |
@@ -226,124 +431,55 @@ Check the containers:
 | Engine | http://localhost:5000 |
 | Health check | http://localhost:5000/api/health |
 | REST API | http://localhost:5000/api |
-| WebSocket | ws://localhost:5000/ws/admin |
+| Admin WebSocket | ws://localhost:5000/ws/admin |
+| User WebSocket | ws://localhost:5000/ws/notifications |
 | PostgreSQL | localhost:5433 |
 | Mailpit | http://localhost:8025 |
 
-Redis and the SMTP service are accessible internally
+Redis and SMTP are accessible internally
 through the Docker network.
 
 ## User roles
 
 | Role | Permissions |
 |---|---|
-| Hiker | Profile management, trail browsing, ratings, favorites, comments and author requests |
-| Author | Hiker permissions and management of own trails |
-| Administrator | User management and author request moderation |
+| Hiker | Profile management, trail browsing, ratings, favorites, comments, diary, following and author requests |
+| Author | Applicable hiker permissions and management of own trails |
+| Administrator | User management, author requests, statistics and PDF reports |
 
 Newly registered users receive the hiker role.
 
 Author permissions are granted by an administrator.
 
-## Testing
+Authors cannot rate, favorite or comment
+on their own published trails.
 
-Run backend tests:
+## Demo data
 
-    docker compose exec engine python -m pytest tests -v
+The project includes a reproducible demo dataset
+for local development and project demonstration.
 
-Build the frontend:
+After configuring the environment and starting
+the Docker services, run:
 
-    docker compose exec client npm run build
+    docker compose exec engine python seed_demo.py --local-demo
 
-Check service logs:
+The original demo dataset includes:
 
-    docker compose logs engine
+- 5 demo user accounts.
+- 6 hiking trails with images.
+- 5 generated profile avatars.
+- 12 trail ratings.
+- 6 favorite trail records.
+- 6 trail comments.
+- 1 pending author role request.
 
-Check the email worker:
+Repeated execution is designed to prevent
+duplicate demo records.
 
-    docker compose logs email-worker
+### Demo accounts
 
-The health endpoint verifies the availability
-of PostgreSQL and Redis.
-
-## Security
-
-- Passwords are stored as hashes.
-- JWT secrets are configured through environment variables.
-- Failed login attempts are tracked using Redis.
-- Revoked JWT identifiers are stored until token expiration.
-- Protected routes require authentication.
-- Administrative operations require the administrator role.
-- Trail modification requires author ownership.
-- Uploaded images are validated by format and size.
-- User input is validated on the backend.
-- SQLAlchemy ORM is used for database operations.
-
-## Development workflow
-
-Each team member works on a separate feature branch:
-
-- feature/authentication
-- feature/user-management
-- feature/administration
-- feature/trail-management
-
-Changes are tested before creating pull requests.
-
-Pull requests are reviewed before merging into main.
-
-## Stop the application
-
-    docker compose down
-
-Database and Redis volumes are preserved when
-the application is stopped normally.
-
-## Documentation
-
-- docs/API.md — REST API and WebSocket documentation.
-- docs/PLAN.md — development plan.
-- docs/PROMPTS.md — AI assistance and verification log.
-- AGENTS.md — project development guidelines.
-
-## Current scope
-
-KT1 covers authentication, user management
-and trail management.
-
-Email notifications are currently tested locally
-using Mailpit.
-
-Additional project requirements will be implemented
-during subsequent milestones.
-
-Internal KT1 deadline: 18 December 2026.
-
-## Demo Data
-
-The project includes a reproducible demo dataset for local development and KT1 presentation.
-
-After configuring the `.env` file and starting the Docker services, run:
-
-```bash
-docker compose exec engine python seed_demo.py --local-demo
-```
-
-The script creates:
-
-- 5 demo user accounts
-- 6 hiking trails with images
-- 5 generated profile avatars
-- 12 trail ratings
-- 6 favorite trail records
-- 6 trail comments
-- 1 pending author role request
-
-Repeated execution prevents duplicate demo records.
-
-### Demo Accounts
-
-All demo accounts use the password `Demo123!`.
+All demo accounts use the password Demo123!.
 
 | Email | Role |
 |---|---|
@@ -353,35 +489,160 @@ All demo accounts use the password `Demo123!`.
 | demo-hiker1@example.com | Hiker |
 | demo-hiker2@example.com | Hiker |
 
-### Application URLs
+Demo accounts are intended exclusively for
+local development and project demonstration.
 
-- Client: http://localhost:5173
-- Engine API: http://localhost:5000/api
-- Health check: http://localhost:5000/api/health
-- Mailpit: http://localhost:8025
-
-### Automated Testing
+## Testing
 
 Run all backend tests:
 
-```bash
-docker compose exec engine python -m pytest tests -q
-```
+    docker compose exec engine python -m pytest -q
 
-Verify the frontend production build:
+Build the frontend:
 
-```bash
-docker compose exec client npm run build
-```
+    docker compose exec client npm run build
 
-The KT1 implementation includes 257 automated backend tests.
+Check the Engine logs:
 
-### Important Notes
+    docker compose logs --tail=50 engine
 
-Demo accounts are intended exclusively for local development and project demonstration.
+Check the Email Worker:
 
-Hiking trail data is illustrative and should not be used as an actual hiking guide.
+    docker compose logs --tail=50 email-worker
 
-Email notifications are delivered to the local Mailpit service.
+Check the Weather Worker:
 
-The project has been tested from a clean repository clone using an independent Docker Compose environment.
+    docker compose logs --tail=50 weather-worker
+
+The health endpoint verifies the availability
+of PostgreSQL and Redis.
+
+### Integration test results
+
+Test date: 28 December 2026.
+
+| Verification | Result |
+|---|---|
+| Targeted integration tests | 122 passed |
+| Complete backend test suite | 599 passed |
+| Failed backend tests | 0 |
+| Backend test execution time | 176.50 seconds |
+| Frontend production build | Successful |
+| Git diff validation | Successful |
+
+The frontend build reports a bundle size warning,
+but the production build completes successfully.
+
+Final integrated functional testing on all
+team members' computers is still pending.
+
+## Security
+
+- Passwords are stored as hashes.
+- JWT secrets use environment configuration.
+- Failed login attempts are tracked using Redis.
+- Revoked JWT identifiers are stored until expiration.
+- Protected routes require authentication.
+- Administrative operations require the admin role.
+- Trail modification requires author ownership.
+- Crossing modification requires record ownership.
+- Notifications are restricted to their recipients.
+- Uploaded images are validated by format and size.
+- User input is validated on the backend.
+- SQLAlchemy ORM is used for database operations.
+- Public author profiles exclude private account data.
+- External weather requests use timeouts.
+- PDF subprocess execution uses a timeout.
+
+## Development workflow
+
+The team uses individual feature branches.
+
+Initial development branches:
+
+- feature/authentication
+- feature/user-management
+- feature/administration
+- feature/trail-management
+
+Extended development branches:
+
+- feature/trail-diary
+- feature/weather-integration
+- feature/weather-resilience
+- feature/trail-following
+
+Final integration branch:
+
+    integration/final
+
+Changes are tested before integration.
+
+Documentation commits preserve the original
+authorship of individual team members.
+
+The integration branch will be merged into main
+after final functional verification.
+
+## Stop the application
+
+    docker compose down
+
+Database and Redis volumes are preserved
+when the application is stopped normally.
+
+Do not use docker compose down -v unless
+intentional removal of local data is required.
+
+## Documentation
+
+- [API documentation](docs/API.md)
+- [Development plan](docs/PLAN.md)
+- [AI assistance log](docs/PROMPTS.md)
+- [Hiking diary and popular trails](docs/DIARY.md)
+- [Weather API and integration](docs/WEATHER.md)
+- [Weather resilience and notifications](docs/WEATHER_RESILIENCE.md)
+- [Following, author profiles and reports](docs/FOLLOWING_REPORTS.md)
+- [Development guidelines](AGENTS.md)
+
+## Current project status
+
+KT1 implementation is complete.
+
+The extended application features have been
+implemented and integrated into integration/final.
+
+All 599 backend tests passed during the
+integration test run on 28 December 2026.
+
+The frontend production build passed.
+
+Final end-to-end verification and release
+integration remain pending.
+
+## Known limitations
+
+- Email delivery is tested locally using Mailpit.
+- Demo hiking data is illustrative.
+- Map markers represent trail highest points,
+  not verified navigation routes.
+- Weather forecasts are estimates and do not
+  guarantee actual conditions or hiking safety.
+- Backup weather data may be outdated.
+- Duplicate alert prevention may suppress another
+  event of the same type within 24 hours.
+- PDF generation runs in a separate process,
+  but the HTTP request waits for its result.
+- The current Docker configuration is intended
+  for local development and demonstration.
+- Public production deployment is not configured.
+
+## Academic project
+
+Faculty of Technical Sciences
+University of Novi Sad
+
+Distributed Computer Systems (DRS)
+Academic year 2026/2027
+
+TRAG — Hiking Atlas

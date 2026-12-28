@@ -1,13 +1,14 @@
 
-# TRAG — KT1 API Documentation
+# TRAG — API Documentation
 
 ## Base URL
 
 http://localhost:5000/api
 
-WebSocket:
+WebSocket endpoints:
 
-ws://localhost:5000/ws/admin
+- ws://localhost:5000/ws/admin
+- ws://localhost:5000/ws/notifications
 
 ## Authentication
 
@@ -503,9 +504,10 @@ Supported categories:
 - profiles
 - trails
 - comments
+- crossings
 
-The comments category is reserved for
-extended comment functionality.
+The comments category stores comment images.
+The crossings category stores hiking diary images.
 
 ---
 
@@ -530,6 +532,325 @@ Successful response:
 Status: 200 when healthy.
 
 Status: 503 when a required dependency is unavailable.
+
+---
+
+## 9. Extended comments
+
+POST /trails/{id}/comments
+
+Accepts application/json or multipart/form-data.
+
+Multipart fields:
+
+- title
+- text
+- image (optional)
+
+Supported image formats: JPEG, PNG and WebP.
+
+Maximum image size: 5 MB.
+
+After successful creation, an email notification
+is queued for the trail author.
+
+---
+
+## 10. Hiking diary — Jovana
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /trails/{id}/crossings | Hiker or Author |
+| GET | /trails/{id}/crossings | Authenticated |
+| GET | /users/me/crossings | Hiker or Author |
+| PUT | /crossings/{id} | Owner |
+| DELETE | /crossings/{id} | Owner |
+| POST | /crossings/{id}/image | Owner |
+
+### Create crossing
+
+Example JSON request:
+
+    {
+        "crossing_date": "2026-12-20",
+        "duration_minutes": 180,
+        "distance_km": 12.5,
+        "weather": "sunny"
+    }
+
+For creation with an optional image, use
+multipart/form-data with the fields:
+
+- data: JSON-encoded crossing information.
+- image: optional image file.
+
+Allowed weather values:
+
+- sunny
+- cloudy
+- rain
+- snow
+- fog
+
+The date cannot be in the future.
+Duration must be a positive integer.
+Distance must be a positive finite number.
+
+Status: 201 Created.
+
+A successful crossing triggers notifications
+for eligible followers of the trail.
+
+### Trail crossings
+
+GET /trails/{id}/crossings
+
+Returns crossing records, their count
+and the fastest recorded crossing.
+
+### Personal diary
+
+GET /users/me/crossings
+
+Returns the authenticated user's crossing records.
+
+Only the owner can edit, delete or replace
+the image of a crossing.
+
+---
+
+## 11. Popular trails — Jovana
+
+GET /trails/popular
+
+Access: Authenticated.
+
+Returns up to ten ranked trails.
+
+Ranking uses average rating, rating count,
+favorite count and trail identifier.
+
+Redis key: trails:popular:10
+
+TTL: 600 seconds.
+
+The cache is invalidated after relevant
+trail, rating, favorite or user changes.
+
+---
+
+## 12. Weather — Tijana Bejat
+
+GET /trails/{id}/weather
+
+Access: Authenticated.
+
+Returns weather information for the
+highest point of the requested trail.
+
+Successful response contains:
+
+- available
+- trail_id
+- trail_name
+- highest_point_m
+- weather
+
+The weather object contains current,
+hourly and daily forecast information,
+units, coordinates and retrieval metadata.
+
+Current weather includes temperature,
+wind speed, precipitation and visibility.
+
+The daily forecast covers three days.
+
+Weather source values:
+
+- open-meteo
+- cache
+- backup
+
+The stale flag identifies backup data.
+
+Status codes:
+
+- 200: Weather information available.
+- 400: Invalid geographic coordinates.
+- 404: Trail not found.
+- 503: Weather information unavailable.
+
+Only the backend communicates with Open-Meteo.
+
+The endpoint shares weather caching and
+Circuit Breaker state with the Weather Worker.
+
+---
+
+## 13. Trail following — Tijana Blagojevic
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /trails/{id}/follow | Hiker or Author |
+| DELETE | /trails/{id}/follow | Hiker or Author |
+| GET | /trails/{id}/follow | Hiker or Author |
+| GET | /users/me/following | Hiker or Author |
+
+Following the same trail repeatedly
+does not create duplicate records.
+
+Followers receive notifications about
+new crossings and weather alerts.
+
+Users do not receive notifications
+about their own newly recorded crossings.
+
+---
+
+## 14. User notifications — Teodora
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /notifications | Hiker or Author |
+| GET | /notifications/unread-count | Hiker or Author |
+| PUT | /notifications/{id}/read | Owner |
+| PUT | /notifications/read-all | Hiker or Author |
+
+Notification types:
+
+- new_crossing
+- weather_alert
+
+Notifications are stored in PostgreSQL.
+
+Users can only access their own notifications.
+
+### User WebSocket
+
+URL:
+
+    ws://localhost:5000/ws/notifications
+
+After connecting, the client sends:
+
+    {
+        "token": "<JWT>"
+    }
+
+Successful connection:
+
+    {
+        "type": "connected",
+        "message": "User WebSocket connected."
+    }
+
+New notification event:
+
+    {
+        "type": "new_notification",
+        "notification": {}
+    }
+
+The notification object contains
+the persisted notification data.
+
+Redis channel:
+
+    drs:user:{user_id}:notifications
+
+Missed notifications can be retrieved
+through the REST API.
+
+---
+
+## 15. Author profiles — Tijana Blagojevic
+
+GET /authors/{id}
+
+Access: Authenticated.
+
+Returns public author information,
+published trails and author statistics.
+
+Statistics include:
+
+- Total published trails.
+- Average rating.
+- Rating count.
+- Highest recorded summit.
+
+Private account data is excluded.
+
+Status: 404 if the author does not exist.
+
+---
+
+## 16. Administration reports — Tijana Blagojevic
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /admin/statistics | Admin |
+| GET | /admin/report | Admin |
+
+### Statistics
+
+Returns the number of hikers, authors,
+their combined total and published trails.
+
+### PDF report
+
+GET /admin/report
+
+Content-Type: application/pdf
+
+Filename: TRAG-izvjestaj.pdf
+
+Contains:
+
+- Top five rated authors.
+- Most visited mountain massif.
+- Total recorded crossings.
+
+The PDF is generated in a separate process.
+
+Process timeout: 30 seconds.
+
+Status: 503 if report generation fails.
+
+Top author cache:
+
+    authors:top:5
+
+TTL: 600 seconds.
+
+---
+
+## 17. Weather worker and resilience — Teodora
+
+The Weather Worker is a background service,
+not a public REST endpoint.
+
+Default configuration:
+
+| Parameter | Value |
+|---|---|
+| WEATHER_API_TIMEOUT | 5 seconds |
+| WEATHER_CACHE_TTL | 1800 seconds |
+| WEATHER_BACKUP_TTL | 21600 seconds |
+| WEATHER_FAILURE_THRESHOLD | 5 |
+| WEATHER_RECOVERY_TIMEOUT | 60 seconds |
+| WEATHER_CHECK_INTERVAL | 1800 seconds |
+| WEATHER_WIND_THRESHOLD | 60 km/h |
+| WEATHER_RAIN_THRESHOLD | 10 mm |
+| WEATHER_ALERT_TTL | 86400 seconds |
+
+The worker checks followed trails and
+creates persistent weather notifications.
+
+Duplicate alerts are limited using Redis.
+
+Backup weather data is not used for
+generating new weather alerts.
 
 ---
 

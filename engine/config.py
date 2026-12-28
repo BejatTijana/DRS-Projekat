@@ -37,3 +37,19 @@ class Config:
     WEATHER_RECOVERY_TIMEOUT = int(
         os.getenv("WEATHER_RECOVERY_TIMEOUT", "60")
     )
+    
+    WEATHER_CHECK_INTERVAL = int(
+        os.getenv("WEATHER_CHECK_INTERVAL", "1800")
+    )
+
+    WEATHER_WIND_THRESHOLD = float(
+        os.getenv("WEATHER_WIND_THRESHOLD", "60")
+    )
+
+    WEATHER_RAIN_THRESHOLD = float(
+        os.getenv("WEATHER_RAIN_THRESHOLD", "10")
+    )
+
+    WEATHER_ALERT_TTL = int(
+        os.getenv("WEATHER_ALERT_TTL", "86400")
+    )

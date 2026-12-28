@@ -7,20 +7,11 @@ from models.trail import Trail
 from models.trail_follow import TrailFollow
 
 from services.weather_service import (
-    validate_coordinates,
-    fetch_weather,
+    get_weather,
     WeatherUnavailableError
 )
 
-from services.weather_cache_service import (
-    get_cached_weather,
-    save_weather
-)
-
-from services.circuit_breaker import (
-    call_with_circuit_breaker,
-    CircuitOpenError
-)
+from services.circuit_breaker import CircuitOpenError
 
 from services.notification_service import (
     create_notification
@@ -31,21 +22,12 @@ THUNDERSTORM_CODES = (95, 96, 99)
 
 
 def get_alert_weather(latitude, longitude):
-    validate_coordinates(latitude, longitude)
+    weather = get_weather(latitude, longitude)
 
-    cached = get_cached_weather(latitude, longitude)
-
-    if cached is not None:
-        if not cached.get("stale", False):
-            return cached
-
-    weather = call_with_circuit_breaker(
-        fetch_weather,
-        latitude,
-        longitude
-    )
-
-    save_weather(latitude, longitude, weather)
+    if weather.get("stale", False):
+        raise WeatherUnavailableError(
+            "Stale forecast cannot be used for alerts."
+        )
 
     return weather
 

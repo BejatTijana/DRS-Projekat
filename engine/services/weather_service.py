@@ -8,6 +8,19 @@ from urllib.error import URLError
 
 from flask import current_app
 
+from redis.exceptions import RedisError
+
+from services.weather_cache_service import (
+    get_cached_weather,
+    get_backup_weather,
+    save_weather
+)
+
+from services.circuit_breaker import (
+    call_with_circuit_breaker,
+    CircuitOpenError
+)
+
 
 WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -156,10 +169,55 @@ def fetch_weather(latitude, longitude):
 
 
 def get_weather(latitude, longitude):
-    weather = fetch_weather(latitude, longitude)
+    validate_coordinates(latitude, longitude)
 
-    return {
-        **weather,
-        "source": "open-meteo",
-        "stale": False
-    }
+    try:
+        cached = get_cached_weather(latitude, longitude)
+
+        if cached is not None:
+            return {
+                **cached,
+                "source": "cache",
+                "stale": False
+            }
+
+        try:
+            weather = call_with_circuit_breaker(
+                fetch_weather,
+                latitude,
+                longitude
+            )
+
+        except (WeatherUnavailableError, CircuitOpenError):
+            backup = get_backup_weather(
+                latitude,
+                longitude
+            )
+
+            if backup is not None:
+                return {
+                    **backup,
+                    "source": "backup",
+                    "stale": True
+                }
+
+            raise WeatherUnavailableError(
+                "Weather forecast is temporarily unavailable."
+            )
+
+        save_weather(latitude, longitude, weather)
+
+        return {
+            **weather,
+            "source": "open-meteo",
+            "stale": False
+        }
+
+    except RedisError as error:
+        current_app.logger.warning(
+            "Weather Redis service is unavailable."
+        )
+
+        raise WeatherUnavailableError(
+            "Weather service is temporarily unavailable."
+        ) from error

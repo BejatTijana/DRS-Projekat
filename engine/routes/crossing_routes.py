@@ -11,6 +11,10 @@ from models.trail_crossing import TrailCrossing
 
 from services.image_service import save_image
 
+from services.crossing_notification_service import (
+    notify_crossing_followers
+)
+
 from services.crossing_service import (
     validate_crossing,
     create_crossing,
@@ -108,6 +112,16 @@ def add_crossing(trail_id):
         remove_image(image_path)
 
         raise
+
+    try:
+        notify_crossing_followers(crossing)
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Crossing saved, but notifications failed."
+        )
 
     return jsonify({
         "message": "Crossing added successfully.",

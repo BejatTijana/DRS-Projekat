@@ -243,13 +243,116 @@ def test_provider_error_response():
 
 def test_weather_source(provider_data):
     with patch(
-        "services.weather_service.fetch_weather",
+        "services.weather_service.get_cached_weather",
+        return_value=None
+    ), patch(
+        "services.weather_service.call_with_circuit_breaker",
         return_value=provider_data
-    ):
+    ) as breaker, patch(
+        "services.weather_service.save_weather"
+    ) as save:
+
         result = get_weather(43.395, 22.676)
 
     assert result["source"] == "open-meteo"
     assert result["stale"] is False
+
+    breaker.assert_called_once_with(
+        fetch_weather, 43.395, 22.676
+    )
+
+    save.assert_called_once_with(
+        43.395, 22.676, provider_data
+    )
+
+
+def test_weather_cache_hit(provider_data):
+    with patch(
+        "services.weather_service.get_cached_weather",
+        return_value=provider_data
+    ), patch(
+        "services.weather_service.call_with_circuit_breaker"
+    ) as breaker:
+
+        result = get_weather(43.395, 22.676)
+
+    assert result["source"] == "cache"
+    assert result["stale"] is False
+    breaker.assert_not_called()
+
+
+def test_weather_backup_on_provider_failure(provider_data):
+    with patch(
+        "services.weather_service.get_cached_weather",
+        return_value=None
+    ), patch(
+        "services.weather_service.call_with_circuit_breaker",
+        side_effect=WeatherUnavailableError()
+    ), patch(
+        "services.weather_service.get_backup_weather",
+        return_value=provider_data
+    ), patch(
+        "services.weather_service.save_weather"
+    ) as save:
+
+        result = get_weather(43.395, 22.676)
+
+    assert result["source"] == "backup"
+    assert result["stale"] is True
+    save.assert_not_called()
+
+
+def test_weather_backup_when_circuit_open(provider_data):
+    from services.circuit_breaker import CircuitOpenError
+
+    with patch(
+        "services.weather_service.get_cached_weather",
+        return_value=None
+    ), patch(
+        "services.weather_service.call_with_circuit_breaker",
+        side_effect=CircuitOpenError()
+    ), patch(
+        "services.weather_service.get_backup_weather",
+        return_value=provider_data
+    ):
+
+        result = get_weather(43.395, 22.676)
+
+    assert result["source"] == "backup"
+    assert result["stale"] is True
+
+
+def test_weather_without_backup():
+    with patch(
+        "services.weather_service.get_cached_weather",
+        return_value=None
+    ), patch(
+        "services.weather_service.call_with_circuit_breaker",
+        side_effect=WeatherUnavailableError()
+    ), patch(
+        "services.weather_service.get_backup_weather",
+        return_value=None
+    ):
+
+        with pytest.raises(WeatherUnavailableError):
+            get_weather(43.395, 22.676)
+
+
+def test_weather_redis_unavailable():
+    from redis.exceptions import RedisError
+
+    with app.app_context():
+        with patch(
+            "services.weather_service.get_cached_weather",
+            side_effect=RedisError()
+        ), patch(
+            "services.weather_service.call_with_circuit_breaker"
+        ) as breaker:
+
+            with pytest.raises(WeatherUnavailableError):
+                get_weather(43.395, 22.676)
+
+        breaker.assert_not_called()
 
 
 def test_weather_hiker_access(

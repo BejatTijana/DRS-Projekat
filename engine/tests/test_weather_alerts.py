@@ -216,61 +216,65 @@ def test_different_alert_types():
 
 
 def test_cached_weather(context, forecast):
+    weather = {
+        **forecast,
+        "source": "cache",
+        "stale": False
+    }
+
     with patch(
-        "services.weather_alert_service.get_cached_weather",
-        return_value=forecast
-    ):
-        with patch(
-            "services.weather_alert_service.call_with_circuit_breaker"
-        ) as breaker:
+        "services.weather_alert_service.get_weather",
+        return_value=weather
+    ) as get:
 
-            result = get_alert_weather(
-                43.395, 22.676
-            )
+        result = get_alert_weather(43.395, 22.676)
 
-    assert result == forecast
-    breaker.assert_not_called()
+    assert result == weather
+    get.assert_called_once_with(43.395, 22.676)
 
 
 def test_weather_cache_miss(context, forecast):
+    weather = {
+        **forecast,
+        "source": "open-meteo",
+        "stale": False
+    }
+
     with patch(
-        "services.weather_alert_service.get_cached_weather",
-        return_value=None
-    ):
-        with patch(
-            "services.weather_alert_service.call_with_circuit_breaker",
-            return_value=forecast
-        ) as breaker:
-            with patch(
-                "services.weather_alert_service.save_weather"
-            ) as save:
+        "services.weather_alert_service.get_weather",
+        return_value=weather
+    ) as get:
 
-                result = get_alert_weather(
-                    43.395, 22.676
-                )
+        result = get_alert_weather(43.395, 22.676)
 
-    assert result == forecast
-    breaker.assert_called_once()
-    save.assert_called_once_with(
-        43.395, 22.676, forecast
-    )
+    assert result == weather
+    get.assert_called_once_with(43.395, 22.676)
 
 
-def test_stale_weather_is_not_used(
-    context, forecast
-):
+def test_stale_weather_is_not_used(context, forecast):
+    weather = {
+        **forecast,
+        "source": "backup",
+        "stale": True
+    }
+
     with patch(
-        "services.weather_alert_service.get_cached_weather",
-        return_value={"stale": True}
+        "services.weather_alert_service.get_weather",
+        return_value=weather
     ):
-        with patch(
-            "services.weather_alert_service.call_with_circuit_breaker",
-            side_effect=CircuitOpenError()
-        ):
-            with pytest.raises(CircuitOpenError):
-                get_alert_weather(
-                    43.395, 22.676
-                )
+
+        with pytest.raises(WeatherUnavailableError):
+            get_alert_weather(43.395, 22.676)
+
+
+def test_alert_weather_unavailable(context):
+    with patch(
+        "services.weather_alert_service.get_weather",
+        side_effect=WeatherUnavailableError()
+    ):
+
+        with pytest.raises(WeatherUnavailableError):
+            get_alert_weather(43.395, 22.676)
 
 
 def test_send_notification(context, trail):

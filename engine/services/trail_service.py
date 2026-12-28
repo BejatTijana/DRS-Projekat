@@ -3,6 +3,7 @@ import re
 
 from extensions import db
 from models.trail import Trail
+from services.author_cache_service import invalidate_top_authors
 
 
 TEXT_FIELDS = {
@@ -157,6 +158,8 @@ def create_trail(data, author_id, image_path):
     db.session.add(trail)
     db.session.commit()
 
+    invalidate_top_authors()
+
     return trail
 
 
@@ -189,6 +192,8 @@ def update_trail(trail, data):
 
     db.session.commit()
 
+    invalidate_top_authors()
+
     return trail
 
 
@@ -196,3 +201,5 @@ def delete_trail(trail):
 
     db.session.delete(trail)
     db.session.commit()
+
+    invalidate_top_authors()

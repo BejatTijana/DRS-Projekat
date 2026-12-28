@@ -6,6 +6,7 @@ from extensions import db
 from models.trail import Trail
 from models.rating import Rating
 from models.favorite import Favorite
+from services.author_cache_service import invalidate_top_authors
 
 
 interaction_bp = Blueprint(
@@ -66,6 +67,8 @@ def rate_trail(trail_id):
 
     db.session.execute(statement)
     db.session.commit()
+
+    invalidate_top_authors()
 
     return jsonify({
         "message": "Rating saved successfully."

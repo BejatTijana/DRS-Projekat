@@ -1,3 +1,4 @@
+from services.author_cache_service import invalidate_top_authors
 from datetime import datetime, timezone
 
 from flask import current_app
@@ -111,6 +112,9 @@ def review_role_request(
 
     db.session.commit()
 
+    if approved:
+        invalidate_top_authors()
+
     try:
         notify_role_decision(
             recipient=recipient,
@@ -150,6 +154,8 @@ def delete_user_account(user_id, admin_id):
 
     db.session.delete(user)
     db.session.commit()
+
+    invalidate_top_authors()
 
 def get_admin_statistics():
 

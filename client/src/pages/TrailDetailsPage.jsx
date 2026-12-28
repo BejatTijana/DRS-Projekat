@@ -15,6 +15,7 @@ import TrailInteractions from "../components/TrailInteractions";
 import TrailMap from "../components/TrailMap";
 import TrailCrossings from "../components/TrailCrossings";
 import TrailWeather from "../components/TrailWeather";
+import TrailFollow from "../components/TrailFollow";
 
 import "./TrailDetailsPage.css";
 
@@ -175,6 +176,12 @@ export default function TrailDetailsPage() {
                 <h1>{trail.name}</h1>
                 <h2>{trail.mountain_massif}</h2>
 
+                <p>
+                    <Link to={`/authors/${trail.author_id}`}>
+                        Pogledaj profil autora
+                    </Link>
+                </p>
+
                 {trail.image && (
                     <img
                         className="trail-detail-image"
@@ -281,6 +288,11 @@ export default function TrailDetailsPage() {
 
             <TrailWeather
                 key={`weather-${trail.id}`}
+                trail={trail}
+            />
+
+            <TrailFollow
+                key={`follow-${trail.id}`}
                 trail={trail}
             />
 

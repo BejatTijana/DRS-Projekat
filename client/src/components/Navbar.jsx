@@ -117,7 +117,7 @@ export default function Navbar() {
                             )}
 
                             {["hiker", "author"].includes(
-                                user.role
+                            user.role
                             ) && (
                                 <>
                                     <NavLink to="/favorites">
@@ -126,6 +126,10 @@ export default function Navbar() {
 
                                     <NavLink to="/diary">
                                         Moj dnevnik
+                                    </NavLink>
+
+                                    <NavLink to="/following">
+                                        Praćene staze
                                     </NavLink>
                                 </>
                             )}

@@ -15,6 +15,7 @@ from models.rating import Rating
 from models.favorite import Favorite
 from models.trail_crossing import TrailCrossing
 from models.notification import Notification
+from models.trail_follow import TrailFollow
 
 from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp
@@ -24,6 +25,8 @@ from routes.comment_routes import comment_bp
 from routes.interaction_routes import interaction_bp
 from routes.crossing_routes import crossing_bp
 from routes.notification_routes import notification_bp
+from routes.follow_routes import follow_bp
+from routes.author_routes import author_bp
 from routes.websocket_routes import register_websocket_routes
 from routes.image_routes import image_bp
 from routes.weather_routes import weather_bp
@@ -62,6 +65,8 @@ def create_app():
     app.register_blueprint(crossing_bp)
     app.register_blueprint(weather_bp)
     app.register_blueprint(notification_bp)
+    app.register_blueprint(follow_bp)
+    app.register_blueprint(author_bp)
 
     register_websocket_routes(app)
 

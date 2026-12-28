@@ -88,3 +88,99 @@
 .admin-table th {
     background: #f4f6f2;
 }
+
+.admin-statistics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.admin-statistics .admin-stat-card {
+    background: #192e29;
+    color: #f3efe5;
+    border: 1px solid #39534a;
+    border-radius: 14px;
+    padding: 25px;
+    min-height: 165px;
+    margin: 0;
+}
+
+.admin-stat-card h3 {
+    color: #f3efe5;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 14px;
+}
+
+.admin-statistics .admin-stat-card strong {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 46px;
+    font-weight: 400;
+    color: #d9ac73;
+    line-height: 1.1;
+}
+
+.admin-stat-card p {
+    color: #bdc9c0;
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+.admin-stat-card .success-message {
+    color: #a7d7ad;
+    font-weight: 600;
+}
+
+.admin-stat-card .error-message {
+    color: #f0b0a5;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .admin-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .admin-statistics {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-report-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+    background: #192e29;
+    color: #f3efe5;
+    border: 1px solid #d9ac73;
+    padding: 24px;
+    border-radius: 14px;
+}
+
+.admin-report-panel h2 {
+    color: #d9ac73;
+    margin: 0 0 10px;
+}
+
+.admin-report-panel p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.admin-report-panel button {
+    flex-shrink: 0;
+    background: #d9ac73;
+    color: #192e29;
+}
+
+@media (max-width: 700px) {
+    .admin-report-panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

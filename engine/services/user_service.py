@@ -4,6 +4,7 @@ from datetime import date
 
 from extensions import db
 from models.user import User
+from services.author_cache_service import invalidate_top_authors
 
 
 ALLOWED_GENDERS = {"female", "male", "other"}
@@ -144,5 +145,8 @@ def update_user(user, data):
         setattr(user, field, value)
 
     db.session.commit()
+
+    if user.role == "author":
+        invalidate_top_authors()
 
     return user

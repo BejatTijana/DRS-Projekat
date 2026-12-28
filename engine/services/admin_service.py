@@ -6,11 +6,13 @@ from redis.exceptions import RedisError
 from extensions import db
 from models.role_request import RoleRequest
 from models.user import User
+from models.trail import Trail
+
 from services.email_service import notify_role_decision
 from services.notification_service import publish_role_request
-from services.popular_trails_service import (
-    invalidate_popular_trails
-)
+from services.author_cache_service import invalidate_top_authors
+from services.popular_trails_service import invalidate_popular_trails
+
 
 def create_role_request(user):
 
@@ -114,6 +116,9 @@ def review_role_request(
 
     db.session.commit()
 
+    if approved:
+        invalidate_top_authors()
+
     try:
         notify_role_decision(
             recipient=recipient,
@@ -153,4 +158,26 @@ def delete_user_account(user_id, admin_id):
 
     db.session.delete(user)
     db.session.commit()
+
     invalidate_popular_trails()
+    invalidate_top_authors()
+
+
+def get_admin_statistics():
+
+    hikers = User.query.filter_by(
+        role="hiker"
+    ).count()
+
+    authors = User.query.filter_by(
+        role="author"
+    ).count()
+
+    total_trails = Trail.query.count()
+
+    return {
+        "total_users": hikers + authors,
+        "total_hikers": hikers,
+        "total_authors": authors,
+        "total_trails": total_trails
+    }

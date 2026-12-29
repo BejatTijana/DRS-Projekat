@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+
 import {
     Link,
     NavLink,
@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 
 const roleNames = {
@@ -29,6 +30,7 @@ export default function Navbar() {
     const [error, setError] = useState("");
 
     async function handleLogout() {
+
         setError("");
 
         try {
@@ -49,6 +51,7 @@ export default function Navbar() {
             <Link to="/" className="navbar-brand">
 
                 <span className="brand-symbol">
+
                     <svg
                         width="29"
                         height="29"
@@ -75,6 +78,7 @@ export default function Navbar() {
                             strokeWidth="1"
                         />
                     </svg>
+
                 </span>
 
                 <span>
@@ -90,9 +94,11 @@ export default function Navbar() {
             </Link>
 
             {!loading && (
+
                 <div className="navbar-links">
 
                     {isAuthenticated ? (
+
                         <>
                             <NavLink to="/" end>
                                 Početna
@@ -103,30 +109,53 @@ export default function Navbar() {
                             </NavLink>
 
                             {user.role === "author" && (
+
                                 <NavLink to="/trails/new">
                                     + Nova staza
                                 </NavLink>
+
+                            )}
+
+                            {["hiker", "author"].includes(
+                            user.role
+                            ) && (
+                                <>
+                                    <NavLink to="/favorites">
+                                        Omiljene staze
+                                    </NavLink>
+
+                                    <NavLink to="/diary">
+                                        Moj dnevnik
+                                    </NavLink>
+
+                                    <NavLink to="/following">
+                                        Praćene staze
+                                    </NavLink>
+                                </>
+                            )}
+
+                            {user.role === "admin" ? (
+
+                                <NavLink to="/admin">
+                                    Administracija
+                                </NavLink>
+
+                            ) : (
+
+                                <NavLink to="/profile">
+                                    Moj profil
+                                </NavLink>
+
                             )}
 
                             {["hiker", "author"].includes(
                                 user.role
                             ) && (
-                                <NavLink to="/favorites">
-                                    Omiljene staze
-                                </NavLink>
-                            )}
-
-                            {user.role === "admin" ? (
-                                <NavLink to="/admin">
-                                    Administracija
-                                </NavLink>
-                            ) : (
-                                <NavLink to="/profile">
-                                    Moj profil
-                                </NavLink>
+                                <NotificationBell />
                             )}
 
                             <div className="nav-user">
+
                                 <strong>
                                     {user.first_name}{" "}
                                     {user.last_name}
@@ -135,15 +164,16 @@ export default function Navbar() {
                                 <span className="role-label">
                                     {roleNames[user.role]}
                                 </span>
+
                             </div>
 
-                            <button
-                                onClick={handleLogout}
-                            >
+                            <button onClick={handleLogout}>
                                 Odjavi se
                             </button>
                         </>
+
                     ) : (
+
                         <>
                             <NavLink to="/login">
                                 Prijava
@@ -153,9 +183,11 @@ export default function Navbar() {
                                 Registracija
                             </NavLink>
                         </>
+
                     )}
 
                 </div>
+
             )}
 
             {error && (

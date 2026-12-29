@@ -1,3 +1,10 @@
+import subprocess
+import sys
+
+from io import BytesIO
+from pathlib import Path
+
+from flask import send_file, current_app
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, current_user
 
@@ -8,7 +15,8 @@ from models.role_request import RoleRequest
 from services.admin_service import (
     create_role_request,
     review_role_request,
-    delete_user_account
+    delete_user_account,
+    get_admin_statistics
 )
 
 
@@ -214,3 +222,69 @@ def delete_user(user_id):
     return jsonify({
         "message": "User deleted successfully."
     }), 200
+
+@admin_bp.route("/admin/statistics", methods=["GET"])
+@jwt_required()
+def get_statistics():
+
+    if current_user.role != "admin":
+        return jsonify({
+            "message": "Administrator access required."
+        }), 403
+
+    statistics = get_admin_statistics()
+
+    return jsonify(statistics), 200
+
+@admin_bp.route(
+    "/admin/report",
+    methods=["GET"]
+)
+@jwt_required()
+def download_report():
+
+    if current_user.role != "admin":
+        return jsonify({
+            "message": "Administrator access required."
+        }), 403
+
+    worker_path = (
+        Path(__file__).resolve().parents[1]
+        / "report_worker.py"
+    )
+
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(worker_path)
+            ],
+            capture_output=True,
+            timeout=30,
+            check=True
+        )
+
+        if not result.stdout.startswith(b"%PDF"):
+            raise ValueError(
+                "Invalid PDF output."
+            )
+
+    except (
+        subprocess.SubprocessError,
+        OSError,
+        ValueError
+    ):
+        current_app.logger.exception(
+            "PDF report generation failed."
+        )
+
+        return jsonify({
+            "message": "Report generation failed."
+        }), 503
+
+    return send_file(
+        BytesIO(result.stdout),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="TRAG-izvjestaj.pdf"
+    )

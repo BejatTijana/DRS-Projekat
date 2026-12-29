@@ -73,8 +73,24 @@ services:
       mailpit:
         condition: service_started
     restart: unless-stopped
+
+  weather-worker:
+    build: ./engine
+    env_file:
+      - .env
+    volumes:
+      - ./engine:/app
+    command: python weather_worker.py
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      engine:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:
   client_node_modules:
-  

@@ -1,0 +1,84 @@
+.following-heading {
+    margin-bottom: 32px;
+}
+
+.following-heading > span {
+    color: #8b704c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.following-heading h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 400;
+    color: #192e29;
+    margin: 12px 0;
+}
+
+.following-heading p {
+    color: #65736b;
+    line-height: 1.7;
+}
+
+.following-count {
+    color: #65736b;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.following-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #52796f;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.following-remove-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    width: 100%;
+    background: transparent;
+    color: #192e29;
+    border: 1px solid #52796f;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.following-remove-button:hover {
+    background: #e9eee5;
+}
+
+.following-remove-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.following-empty {
+    text-align: center;
+    padding: 60px 24px;
+    border: 1px dashed #cbd5cb;
+    border-radius: 8px;
+    color: #65736b;
+}
+
+.following-empty h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    color: #192e29;
+}
+
+.following-empty a {
+    display: inline-block;
+    margin-top: 18px;
+    color: #52796f;
+    font-weight: 600;
+}

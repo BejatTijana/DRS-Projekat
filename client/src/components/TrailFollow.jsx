@@ -6,7 +6,6 @@ import { useAuth } from "../context/AuthContext";
 
 import "./TrailFollow.css";
 
-
 export default function TrailFollow({ trail }) {
 
     const { user } = useAuth();
@@ -15,7 +14,6 @@ export default function TrailFollow({ trail }) {
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
 
     const canFollow = ["hiker", "author"].includes(
         user?.role
@@ -31,7 +29,6 @@ export default function TrailFollow({ trail }) {
 
             setLoading(true);
             setError("");
-            setSuccess("");
 
             try {
                 const response = await api.get(
@@ -67,12 +64,10 @@ export default function TrailFollow({ trail }) {
 
     }, [trail.id, user?.id, canFollow]);
 
-
     async function toggleFollow() {
 
         setBusy(true);
         setError("");
-        setSuccess("");
 
         try {
 
@@ -85,12 +80,6 @@ export default function TrailFollow({ trail }) {
                 );
 
             setFollowing(response.data.following);
-
-            setSuccess(
-                response.data.following
-                    ? "Sada pratiš ovu stazu."
-                    : "Više ne pratiš ovu stazu."
-            );
 
         } catch (error) {
 
@@ -134,7 +123,7 @@ export default function TrailFollow({ trail }) {
                             : "trail-follow-button"
                     }
                     onClick={toggleFollow}
-                    disabled={loading || busy || Boolean(error && !success)}
+                    disabled={loading || busy || Boolean(error)}
                     aria-pressed={following}
                 >
 
@@ -165,12 +154,6 @@ export default function TrailFollow({ trail }) {
             {error && (
                 <p className="error-message">
                     {error} Osvježi stranicu i pokušaj ponovo.
-                </p>
-            )}
-
-            {success && (
-                <p className="success-message">
-                    {success}
                 </p>
             )}
 

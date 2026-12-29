@@ -370,10 +370,10 @@ Clone the repository:
     git clone https://github.com/BejatTijana/DRS-Projekat.git
     cd DRS-Projekat
 
-The integrated version is currently available
-on the integration/final branch:
+The final integrated version is available
+on the main branch:
 
-    git switch integration/final
+    git switch main
 
 Create a local environment configuration.
 
@@ -581,8 +581,8 @@ Changes are tested before integration.
 Documentation commits preserve the original
 authorship of individual team members.
 
-The integration branch will be merged into main
-after final functional verification.
+The integration branch was merged into main
+on 29 December 2026 after final functional verification.
 
 ## Stop the application
 
@@ -607,18 +607,24 @@ intentional removal of local data is required.
 
 ## Current project status
 
-KT1 implementation is complete.
+The planned project implementation is complete.
 
-The extended application features have been
-implemented and integrated into integration/final.
+All extended application features have been
+implemented, tested and merged into main.
 
 All 601 backend tests passed during the
 integration test run on 28 December 2026.
 
-The frontend production build passed.
+Final backend tests, frontend production builds
+and functional verification were successfully
+completed by all four team members on 29 December 2026.
 
-Final end-to-end verification and release
-integration remain pending.
+Real-time notifications, simulated weather alerts,
+Circuit Breaker recovery and backup weather caching
+were successfully verified.
+
+The final integration was completed through
+pull request #40 on 29 December 2026.
 
 ## Known limitations
 

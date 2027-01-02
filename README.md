@@ -1,5 +1,5 @@
 
-# TRAG. — Hiking Atlas
+# TRAG. - Hiking Atlas
 
 A distributed web platform for discovering, sharing
 and exploring hiking trails.
@@ -225,25 +225,25 @@ and background processing.
 
 ### External services
 
-- Open-Meteo — weather forecasts.
-- OpenStreetMap — map tiles.
+- Open-Meteo - weather forecasts.
+- OpenStreetMap - map tiles.
 
 ## Architecture
 
 The application uses four main components:
 
-1. Client — React frontend.
-2. Engine — Flask REST API and WebSocket server.
-3. Database — PostgreSQL relational database.
-4. Redis — distributed caching, authentication
+1. Client - React frontend.
+2. Engine - Flask REST API and WebSocket server.
+3. Database - PostgreSQL relational database.
+4. Redis - distributed caching, authentication
    data, token revocation, notifications and queues.
 
 Additional services and processes:
 
-- Email Worker — asynchronous email processing.
-- Weather Worker — periodic weather monitoring.
-- Report Worker — PDF generation in a separate process.
-- Mailpit — local SMTP and email testing interface.
+- Email Worker - asynchronous email processing.
+- Weather Worker - periodic weather monitoring.
+- Report Worker - PDF generation in a separate process.
+- Mailpit - local SMTP and email testing interface.
 
 ### Communication
 
@@ -651,7 +651,7 @@ University of Novi Sad
 Distributed Computer Systems (DRS)
 Academic year 2026/2027
 
-TRAG — Hiking Atlas
+TRAG - Hiking Atlas
 
 ## Extended demo activity
 
